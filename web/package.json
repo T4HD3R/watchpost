@@ -32,7 +32,7 @@
     "d3-shape": "^3.2.1",
     "i18next": "^25.0.0",
     "lucide-react": "^0.511.0",
-    "motion": "^12.10.0",
+    "motion": "^15.0.2",
     "openapi-fetch": "^0.13.8",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
