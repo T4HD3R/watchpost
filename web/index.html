@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var saved = localStorage.getItem("watchpost-color-scheme");
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (saved === "light" || saved === "dark") {
+          if (meta) meta.content = saved;
+          document.documentElement.classList.toggle("dark", saved === "dark");
+        } else {
+          var prefersDark =
+            window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          document.documentElement.classList.toggle("dark", Boolean(prefersDark));
+        }
+      } catch (_e) {}
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Watchpost — File &amp; Artifact Delivery Gateway</title>
+  </head>
+  <body class="relative">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

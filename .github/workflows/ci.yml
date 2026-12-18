@@ -1,0 +1,139 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Go lint & test (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Check gofmt
+        run: |
+          unformatted=$(gofmt -l cmd internal)
+          if [ -n "$unformatted" ]; then
+            echo "Files need gofmt:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - name: Run go vet
+        run: go vet ./...
+
+      - name: Run golangci-lint
+        uses: golangci/golangci-lint-action@v7
+        with:
+          version: v2.13.1
+
+      - name: Run Go tests
+        run: go test -race -count=1 ./...
+
+  cross-platform:
+    name: Go test & build (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Run Go tests (pure-Go)
+        env:
+          CGO_ENABLED: "0"
+        run: go test -count=1 ./...
+
+      - name: Build single binary (CGO_ENABLED=0)
+        shell: bash
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          ext=""
+          if [ "${RUNNER_OS}" = "Windows" ]; then ext=".exe"; fi
+          go build -trimpath -ldflags="-s -w" -o "bin/watchpost${ext}" ./cmd/watchpost
+          "./bin/watchpost${ext}" version
+
+  frontend-and-e2e:
+    name: OpenAPI contract, web check, binary build & E2E
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - name: Install web dependencies
+        run: pnpm --dir web install --frozen-lockfile
+
+      - name: Enforce OpenAPI contract drift gate
+        run: |
+          pnpm --dir web openapi:gen
+          git diff --exit-code web/src/api/schema.d.ts
+
+      - name: Run web checks and unit tests
+        run: pnpm --dir web check
+
+      - name: Build and embed web UI
+        run: pnpm --dir web build
+
+      - name: Build single binary (CGO_ENABLED=0)
+        env:
+          CGO_ENABLED: "0"
+        run: go build -trimpath -ldflags="-s -w" -o bin/watchpost ./cmd/watchpost
+
+      - name: Smoke-check compiled binary
+        run: |
+          ./bin/watchpost version
+          mkdir -p /tmp/watchpost-ci-data /tmp/watchpost-ci-watch
+          ./bin/watchpost check --data-dir /tmp/watchpost-ci-data --watch-root /tmp/watchpost-ci-watch
+
+      - name: Install Playwright Chromium
+        run: pnpm --dir web exec playwright install --with-deps chromium
+
+      - name: Run Playwright smoke E2E
+        run: pnpm --dir web test:e2e
+
+  docker:
+    name: Docker image build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and verify container image
+        run: |
+          docker build -f deploy/Dockerfile -t watchpost:ci .
+          docker run --rm watchpost:ci version

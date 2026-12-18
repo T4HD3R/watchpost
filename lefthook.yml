@@ -1,0 +1,34 @@
+# Lefthook git hooks configuration
+# Install once with: lefthook install
+
+commit-msg:
+  commands:
+    conventional-commit:
+      run: node scripts/check-commit-msg.mjs {1}
+
+pre-commit:
+  parallel: true
+  commands:
+    go-fmt:
+      glob: "*.go"
+      run: gofmt -w {staged_files}
+      stage_fixed: true
+    go-vet:
+      glob: "*.go"
+      run: go vet ./...
+    go-lint:
+      glob: "*.go"
+      run: golangci-lint run ./...
+    web-lint:
+      root: web/
+      glob: "*.{ts,tsx,js,jsx,mjs}"
+      run: pnpm lint
+    web-fmt:
+      root: web/
+      glob: "*.{ts,tsx,js,jsx,mjs,json,css}"
+      run: pnpm fmt:check
+
+pre-push:
+  commands:
+    go-test:
+      run: go test -count=1 ./...

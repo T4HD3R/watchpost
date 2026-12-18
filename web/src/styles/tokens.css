@@ -1,0 +1,243 @@
+/* Watchpost Unified Design Tokens
+ * Deep Spruce Teal (H=192) & teal-tinted neutrals (H=195-205)
+ * across UI primitives, charts, and application surfaces.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* ── Semantic surface tokens (Light) ── */
+  --background: oklch(0.974 0.004 195);
+  --foreground: oklch(0.185 0.01 200);
+  --card: oklch(0.996 0.001 195);
+  --card-foreground: oklch(0.185 0.01 200);
+  --popover: oklch(0.998 0.001 195);
+  --popover-foreground: oklch(0.185 0.01 200);
+
+  /* Brand primary: Deep Spruce Teal (H=192) */
+  --primary: oklch(0.45 0.069 192);
+  --primary-foreground: oklch(0.99 0.002 192);
+
+  /* Neutral surface stepping */
+  --secondary: oklch(0.946 0.005 195);
+  --secondary-foreground: oklch(0.24 0.01 200);
+  --muted: oklch(0.946 0.005 195);
+  --muted-foreground: oklch(0.465 0.009 200);
+  --accent: oklch(0.932 0.008 195);
+  --accent-foreground: oklch(0.185 0.01 200);
+
+  /* Semantic status colors */
+  --destructive: oklch(0.53 0.18 24);
+  --destructive-foreground: oklch(0.44 0.16 24);
+  --info: oklch(0.54 0.11 232);
+  --info-foreground: oklch(0.39 0.092 238);
+  --success: oklch(0.56 0.125 152);
+  --success-foreground: oklch(0.37 0.085 152);
+  --warning: oklch(0.66 0.13 72);
+  --warning-foreground: oklch(0.41 0.078 68);
+
+  /* Borders, inputs, focus ring */
+  --border: oklch(0.885 0.006 195);
+  --border-strong: oklch(0.76 0.01 195);
+  --input: oklch(0.82 0.008 195);
+  --ring: oklch(0.45 0.069 192);
+
+  /* Rail & radius */
+  --sidebar: oklch(0.952 0.006 195);
+  --radius: 0.5rem;
+
+  /* ── Chart & Legend tokens (Light) ── */
+  --chart-1: oklch(0.45 0.069 192); /* Deep Spruce Teal — primary / succeeded */
+  --chart-2: oklch(0.56 0.115 162); /* Verdigris Emerald — healthy / matched */
+  --chart-3: oklch(0.54 0.11 232); /* Slate Cobalt — running / info */
+  --chart-4: oklch(0.66 0.13 72); /* Warm Ochre — pending / unmatched */
+  --chart-5: oklch(0.53 0.175 24); /* Signal Vermilion — failed / error */
+  --chart-positive: var(--success);
+  --chart-negative: var(--destructive);
+  --chart-background: var(--card);
+  --chart-foreground: var(--foreground);
+  --chart-foreground-muted: var(--muted-foreground);
+  --chart-line-primary: var(--chart-1);
+  --chart-line-secondary: var(--chart-2);
+  --chart-crosshair: oklch(0.45 0.069 192 / 0.55);
+  --chart-grid: oklch(0.885 0.006 195 / 0.9);
+  --chart-brush-border: var(--chart-grid);
+  --chart-tooltip-background: var(--popover);
+  --chart-tooltip-foreground: var(--popover-foreground);
+  --chart-tooltip-muted: var(--muted-foreground);
+  --chart-marker-background: var(--secondary);
+  --chart-marker-border: var(--border-strong);
+  --chart-marker-foreground: var(--foreground);
+  --chart-label: var(--muted-foreground);
+  --chart-scale-mix: oklch(1 0 0);
+  --chart-scale-01: oklch(0.935 0.006 195);
+  --chart-scale-02: color-mix(in oklab, var(--chart-1) 35%, var(--chart-scale-mix));
+  --chart-scale-03: color-mix(in oklab, var(--chart-1) 55%, var(--chart-scale-mix));
+  --chart-scale-04: color-mix(in oklab, var(--chart-1) 78%, var(--chart-scale-mix));
+  --chart-scale-05: var(--chart-1);
+  --chart-scale-pattern-color: oklch(1 0 0);
+  --chart-indicator-color: var(--primary);
+  --chart-indicator-secondary-color: var(--secondary);
+  --chart-marker-badge-background: var(--foreground);
+  --chart-marker-badge-foreground: var(--background);
+  --chart-segment-background: oklch(0.45 0.069 192 / 0.07);
+  --chart-segment-line: oklch(0.45 0.069 192 / 0.28);
+
+  --legend: var(--card);
+  --legend-foreground: var(--foreground);
+  --legend-muted: var(--muted);
+  --legend-muted-foreground: var(--muted-foreground);
+  --legend-track: var(--border);
+
+  /* ── Typography stacks: self-hosted Latin first, native CJK system fallback after ── */
+  --font-sans:
+    "Geist Variable", "Geist", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei UI", "Noto Sans SC", sans-serif;
+  --font-heading: var(--font-sans);
+  --font-mono:
+    "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, monospace;
+
+  /* Sticky chrome & elevation */
+  --topbar-height: 52px;
+  --shadow-card: 0px 0px 0px 1px oklch(0 0 0 / 0.055), 0px 1px 2px -1px oklch(0 0 0 / 0.06);
+  --shadow-card-hover: 0px 0px 0px 1px oklch(0 0 0 / 0.1), 0px 2px 6px -1px oklch(0 0 0 / 0.08);
+  --shadow-overlay:
+    0px 0px 0px 1px oklch(0 0 0 / 0.08), 0px 12px 32px -8px oklch(0 0 0 / 0.16),
+    0px 4px 10px -2px oklch(0 0 0 / 0.08);
+  --backdrop-scrim: oklch(0.15 0.01 200 / 0.42);
+  --image-outline: oklch(0 0 0 / 0.1);
+
+  /* ── Watchpost domain aliases (keeps existing feature pages coherent) ── */
+  --bg-canvas: var(--background);
+  --bg-sidebar: var(--sidebar);
+  --bg-surface: var(--card);
+  --bg-subtle: var(--muted);
+  --bg-hover: var(--accent);
+  --text-primary: var(--foreground);
+  --text-secondary: oklch(0.41 0.01 200);
+  --text-muted: var(--muted-foreground);
+  --border-subtle: var(--border);
+  --border-default: var(--input);
+  --border-control: oklch(0.68 0.009 200);
+  --accent-solid: var(--primary);
+  --accent-hover: oklch(0.39 0.059 192);
+  --accent-soft: oklch(0.94 0.022 192);
+  --accent-text: oklch(0.36 0.054 192);
+  --on-accent: var(--primary-foreground);
+  --success-soft: oklch(0.95 0.024 152);
+  --success-text: var(--success-foreground);
+  --success-border: oklch(0.83 0.055 152);
+  --warning-soft: oklch(0.955 0.027 76);
+  --warning-text: var(--warning-foreground);
+  --warning-border: oklch(0.84 0.065 76);
+  --danger-solid: var(--destructive);
+  --danger-hover: oklch(0.45 0.163 24);
+  --danger-soft: oklch(0.955 0.016 24);
+  --danger-text: var(--destructive-foreground);
+  --danger-border: oklch(0.83 0.065 24);
+  --on-danger: oklch(0.99 0.002 24);
+  --info-soft: oklch(0.95 0.018 248);
+  --info-text: var(--info-foreground);
+  --info-border: oklch(0.83 0.05 248);
+  --focus-ring: var(--ring);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* ── Semantic surface tokens (Dark) ── */
+  --background: oklch(0.132 0.007 205);
+  --foreground: oklch(0.945 0.005 195);
+  --card: oklch(0.168 0.008 205);
+  --card-foreground: oklch(0.945 0.005 195);
+  --popover: oklch(0.182 0.008 205);
+  --popover-foreground: oklch(0.945 0.005 195);
+
+  /* Brand primary: luminous Spruce Teal for dark surfaces */
+  --primary: oklch(0.7 0.098 192);
+  --primary-foreground: oklch(0.13 0.012 192);
+
+  /* Luminance-stepped neutral layers */
+  --secondary: oklch(0.212 0.009 205);
+  --secondary-foreground: oklch(0.93 0.005 195);
+  --muted: oklch(0.212 0.009 205);
+  --muted-foreground: oklch(0.685 0.009 195);
+  --accent: oklch(0.242 0.01 205);
+  --accent-foreground: oklch(0.95 0.005 195);
+
+  /* Semantic status colors (Dark) */
+  --destructive: oklch(0.65 0.2 24);
+  --destructive-foreground: oklch(0.79 0.115 24);
+  --info: oklch(0.72 0.115 232);
+  --info-foreground: oklch(0.8 0.1 238);
+  --success: oklch(0.74 0.145 152);
+  --success-foreground: oklch(0.81 0.14 152);
+  --warning: oklch(0.79 0.125 74);
+  --warning-foreground: oklch(0.84 0.115 75);
+
+  /* Borders, inputs, focus ring */
+  --border: oklch(0.255 0.009 205);
+  --border-strong: oklch(0.36 0.012 200);
+  --input: oklch(0.315 0.01 205);
+  --ring: oklch(0.74 0.104 192);
+
+  /* Rail */
+  --sidebar: oklch(0.112 0.007 205);
+
+  /* ── Chart & Legend tokens (Dark) ── */
+  --chart-1: oklch(0.7 0.098 192);
+  --chart-2: oklch(0.74 0.135 162);
+  --chart-3: oklch(0.72 0.115 232);
+  --chart-4: oklch(0.79 0.125 74);
+  --chart-5: oklch(0.67 0.19 24);
+  --chart-positive: var(--success);
+  --chart-negative: var(--destructive);
+  --chart-background: var(--card);
+  --chart-foreground: var(--foreground);
+  --chart-foreground-muted: var(--muted-foreground);
+  --chart-crosshair: oklch(0.7 0.098 192 / 0.55);
+  --chart-grid: oklch(0.285 0.01 205 / 0.85);
+  --chart-brush-border: var(--chart-grid);
+  --chart-marker-background: var(--secondary);
+  --chart-marker-border: var(--border-strong);
+  --chart-marker-foreground: var(--foreground);
+  --chart-label: var(--muted-foreground);
+  --chart-scale-mix: oklch(0.2 0.008 205);
+  --chart-scale-01: oklch(0.23 0.009 205);
+  --chart-scale-02: color-mix(in oklab, var(--chart-1) 35%, var(--chart-scale-mix));
+  --chart-scale-03: color-mix(in oklab, var(--chart-1) 55%, var(--chart-scale-mix));
+  --chart-scale-04: color-mix(in oklab, var(--chart-1) 78%, var(--chart-scale-mix));
+  --chart-scale-05: var(--chart-1);
+  --chart-scale-pattern-color: oklch(0.132 0.007 205);
+  --chart-indicator-color: var(--primary);
+  --chart-indicator-secondary-color: var(--secondary);
+  --chart-marker-badge-background: var(--foreground);
+  --chart-marker-badge-foreground: var(--background);
+  --chart-segment-background: oklch(0.7 0.098 192 / 0.14);
+  --chart-segment-line: oklch(0.7 0.098 192 / 0.32);
+
+  /* Elevation */
+  --shadow-card: 0 0 0 1px oklch(1 0 0 / 0.075);
+  --shadow-card-hover: 0 0 0 1px oklch(1 0 0 / 0.15);
+  --shadow-overlay: 0 0 0 1px oklch(1 0 0 / 0.12), 0 18px 42px -8px oklch(0 0 0 / 0.68);
+  --backdrop-scrim: oklch(0.06 0.005 205 / 0.72);
+  --image-outline: oklch(1 0 0 / 0.1);
+
+  /* Watchpost dark aliases */
+  --text-secondary: oklch(0.76 0.009 195);
+  --border-control: oklch(0.46 0.01 200);
+  --accent-hover: oklch(0.76 0.106 192);
+  --accent-soft: oklch(0.24 0.029 192);
+  --accent-text: oklch(0.79 0.11 192);
+  --success-soft: oklch(0.23 0.034 152);
+  --success-border: oklch(0.36 0.065 152);
+  --warning-soft: oklch(0.24 0.034 72);
+  --warning-border: oklch(0.39 0.068 72);
+  --danger-hover: oklch(0.7 0.161 24);
+  --danger-soft: oklch(0.24 0.038 24);
+  --danger-border: oklch(0.39 0.075 24);
+  --on-danger: oklch(0.14 0.012 24);
+  --info-soft: oklch(0.23 0.036 248);
+  --info-border: oklch(0.37 0.068 248);
+}

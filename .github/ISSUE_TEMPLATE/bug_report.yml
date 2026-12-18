@@ -1,0 +1,60 @@
+name: Bug Report
+description: Report a reproducible bug in Watchpost
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please check existing issues before submitting. For security vulnerabilities, use GitHub Security Advisories instead.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Description
+      description: Clear and concise summary of what went wrong.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to Reproduce
+      description: Minimal steps, configuration, or commands to reproduce the issue.
+      placeholder: |
+        1. Start Watchpost with ...
+        2. Configure watch folder / channel / rule ...
+        3. Trigger delivery ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs. Actual Behavior
+      description: What you expected to happen and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Watchpost Version
+      description: Output of `watchpost version` or container image tag.
+      placeholder: "v1.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Runtime Environment
+      options:
+        - Linux (single binary)
+        - macOS (single binary)
+        - Windows (single binary)
+        - Docker / Docker Compose
+        - Kubernetes
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Logs (Sanitized)
+      description: Paste relevant logs or HTTP responses. Remove credentials, tokens, and private domains.
+      render: text

@@ -1,0 +1,58 @@
+services:
+  watchpost:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    # Or use a published release image instead of building locally:
+    # image: ghcr.io/t4hd3r/watchpost:latest
+    container_name: watchpost
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    ports:
+      - "8080:8080"
+    volumes:
+      - watchpost_data:/data
+      - ./watch:/watch:ro
+    environment:
+      # Runtime mode: development | production
+      WATCHPOST_ENVIRONMENT: production
+      WATCHPOST_HTTP_ADDR: 0.0.0.0:8080
+      WATCHPOST_DATA_DIR: /data
+      WATCHPOST_WATCH_ROOTS: /watch
+      WATCHPOST_DEFAULT_TIMEZONE: UTC
+      WATCHPOST_LOG_LEVEL: info
+
+      # Public origin used for OIDC callbacks and built-in /d/{token} download URLs:
+      # WATCHPOST_WEB_ORIGIN: https://watchpost.example.com
+
+      # Optional 32-byte base64/hex master key for encrypting channel and OIDC secrets.
+      # When omitted, Watchpost generates and persists /data/.master.key (0600).
+      # WATCHPOST_MASTER_KEY: ""
+
+      # Optional explicit setup token for initial admin creation in production.
+      # When omitted in production mode, Watchpost always generates /data/.setup.token.
+      # WATCHPOST_SETUP_TOKEN: ""
+
+      # Comma-separated reverse-proxy IPs or CIDRs trusted for X-Forwarded-For client IP extraction:
+      # WATCHPOST_TRUSTED_PROXIES: 127.0.0.1/32,10.0.0.0/8
+
+      # CAS Blob Vault quota (default 10 GiB), HTTP ingest cap (default 2 GiB), and download link TTL (default 168h):
+      # WATCHPOST_MAX_BLOB_DISK_BYTES: "10737418240"
+      # WATCHPOST_MAX_INGEST_BYTES: "2147483648"
+      # WATCHPOST_SIGNED_DOWNLOAD_TTL: 168h
+      # WATCHPOST_STORAGE_RETENTION_DAYS: "30"
+
+      # Outbound SSRF & observability overrides (keep false on untrusted networks):
+      # WATCHPOST_WEBHOOK_ALLOW_PRIVATE: "false"
+      # WATCHPOST_WEBHOOK_ALLOWED_HOSTS: ""
+      # WATCHPOST_OUTBOUND_ALLOW_ENV_PROXY: "false"
+      # WATCHPOST_METRICS_PUBLIC: "false"
+
+volumes:
+  watchpost_data:

@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "jsx-a11y"],
+  "ignorePatterns": [
+    "src/api/schema.d.ts",
+    "src/components/ui/**",
+    "src/components/charts/**",
+    "src/components/shimmering-text.tsx",
+    "dist/**"
+  ],
+  "rules": {
+    "react/react-in-jsx-scope": "off",
+    "jsx-a11y/no-autofocus": "off"
+  }
+}

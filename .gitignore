@@ -1,0 +1,44 @@
+# Binaries & build artifacts
+/bin/
+/dist/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+coverage.txt
+coverage.html
+
+# Runtime data & local secrets
+/data/
+/watch/
+*.sqlite
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+.env
+.env.local
+.master.key
+
+# Frontend
+web/node_modules/
+web/dist/
+web/.vite/
+web/openapi.json
+web/test-results/
+web/playwright-report/
+playwright/.cache/
+internal/webui/dist/*
+!internal/webui/dist/.gitkeep
+*.tsbuildinfo
+
+# Editors & OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+.claude/
