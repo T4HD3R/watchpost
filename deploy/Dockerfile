@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM --platform=$BUILDPLATFORM node:24-alpine AS web-builder
+FROM --platform=$BUILDPLATFORM node:25-alpine AS web-builder
 WORKDIR /src
 
 RUN npm install -g pnpm@12
