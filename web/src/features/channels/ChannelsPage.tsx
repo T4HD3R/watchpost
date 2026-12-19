@@ -16,6 +16,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { ChannelBrandIcon } from "@/components/watchpost/ChannelBrandIcon";
 import { EmptyPanel, TableSkeleton } from "@/components/watchpost/EmptyPanel";
 import {
   AdvancedSection,
@@ -447,12 +448,24 @@ export function ChannelsPage() {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <p className="text-sm font-medium text-foreground">
-                      {t(`drivers.${ch.driver}`, { defaultValue: ch.driver })}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {t(`categories.${ch.category}`, { defaultValue: ch.category })}
-                    </p>
+                    <div className="flex items-center gap-2.5">
+                      <ChannelBrandIcon
+                        driver={ch.driver}
+                        endpoint={
+                          typeof ch.config?.endpoint === "string" ? ch.config.endpoint : undefined
+                        }
+                        size="sm"
+                        framed
+                      />
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-foreground">
+                          {t(`drivers.${ch.driver}`, { defaultValue: ch.driver })}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {t(`categories.${ch.category}`, { defaultValue: ch.category })}
+                        </p>
+                      </div>
+                    </div>
                   </TableCell>
                   <TableCell>
                     <Badge variant={ch.enabled ? "success" : "secondary"}>
@@ -576,16 +589,26 @@ export function ChannelsPage() {
             </FormField>
 
             <FormField id="ch-driver" label={t("channels.driver")} required>
-              <OptionSelect
-                id="ch-driver"
-                value={driver}
-                disabled={Boolean(editing)}
-                onValueChange={(val) => handleDriverChange(val as ChannelDriver)}
-                options={DRIVER_LIST.map((drv) => ({
-                  value: drv,
-                  label: `${t(`drivers.${drv}`)} (${t(`categories.${DRIVER_SCHEMAS[drv].category}`)})`,
-                }))}
-              />
+              <div className="flex items-center gap-2">
+                <ChannelBrandIcon
+                  driver={driver}
+                  endpoint={typeof config.endpoint === "string" ? config.endpoint : undefined}
+                  size="sm"
+                  framed
+                />
+                <div className="min-w-0 flex-1">
+                  <OptionSelect
+                    id="ch-driver"
+                    value={driver}
+                    disabled={Boolean(editing)}
+                    onValueChange={(val) => handleDriverChange(val as ChannelDriver)}
+                    options={DRIVER_LIST.map((drv) => ({
+                      value: drv,
+                      label: `${t(`drivers.${drv}`)} (${t(`categories.${DRIVER_SCHEMAS[drv].category}`)})`,
+                    }))}
+                  />
+                </div>
+              </div>
             </FormField>
           </div>
 

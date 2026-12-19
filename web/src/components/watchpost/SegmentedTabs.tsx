@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   SegmentedControl,
   SegmentedControlItem,
@@ -8,6 +9,7 @@ import { cn } from "@/lib/utils";
 export interface TabOption<T extends string> {
   value: T;
   label: string;
+  icon?: ReactNode;
   count?: number;
 }
 
@@ -47,6 +49,9 @@ export function SegmentedTabs<T extends string>({
                 if (!active) onChange(opt.value);
               }}
             >
+              {opt.icon ? (
+                <span className="inline-flex shrink-0 items-center">{opt.icon}</span>
+              ) : null}
               <span>{opt.label}</span>
               {opt.count !== undefined ? (
                 <span className="wp-tabular text-xs font-normal text-muted-foreground">

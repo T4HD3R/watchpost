@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
+import { ChannelBrandIcon } from "@/components/watchpost/ChannelBrandIcon";
 import { FormField, LabeledSwitch, OptionSelect } from "@/components/watchpost/FormControls";
 import { S3_DATE_TOKENS } from "@/features/templates/studioPresets";
 
@@ -222,6 +223,16 @@ export function RuleActionCard({
           <Badge variant="default" className="wp-tabular">
             #{index + 1}
           </Badge>
+          {driver ? (
+            <ChannelBrandIcon
+              driver={driver}
+              endpoint={
+                typeof channelConfig.endpoint === "string" ? channelConfig.endpoint : undefined
+              }
+              size="xs"
+              framed
+            />
+          ) : null}
           <span className="text-sm font-medium text-foreground">
             {action.name || channel?.name || t("rules.selectChannel")}
           </span>

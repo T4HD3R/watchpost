@@ -40,6 +40,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { ChannelBrandIcon } from "@/components/watchpost/ChannelBrandIcon";
 import { EmptyPanel } from "@/components/watchpost/EmptyPanel";
 import { PageHeader } from "@/components/watchpost/PageHeader";
 import { QueryErrorPanel } from "@/components/watchpost/QueryErrorPanel";
@@ -593,11 +594,14 @@ export function DashboardPage() {
                       >
                         {dlv.plan?.rule_name || dlv.id}
                       </Link>
-                      <p className="mt-0.5 text-xs text-muted-foreground">
-                        {dlv.channel_name} ·{" "}
-                        {t(`drivers.${dlv.channel_driver}`, {
-                          defaultValue: dlv.channel_driver,
-                        })}
+                      <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <ChannelBrandIcon driver={dlv.channel_driver} size="xs" />
+                        <span>
+                          {dlv.channel_name} ·{" "}
+                          {t(`drivers.${dlv.channel_driver}`, {
+                            defaultValue: dlv.channel_driver,
+                          })}
+                        </span>
                       </p>
                     </TableCell>
                     <TableCell>
