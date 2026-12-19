@@ -10,7 +10,7 @@ This repository hosts **Watchpost** — a single-binary, zero-dependency, self-h
 
 ## Repository Conventions
 
-- **English first**: All code, comments, commit messages, branch names, pull requests, issues, and technical documentation in this repository must be written in English. User-facing localization lives strictly in `web/src/i18n/locales/` (`en` default, `zh-CN` built-in) and `README.zh-CN.md`.
+- **English first**: All code, comments, commit messages, branch names, pull requests, issues, and engineering documentation in this repository must be written in English. User-facing localization lives strictly in `web/src/i18n/locales/` (`en` default, `zh-CN` built-in), `docs/zh/` (VitePress Simplified Chinese locale), and `README.zh-CN.md`.
 - **Conventional Commits (English)** are enforced by `lefthook` via `scripts/check-commit-msg.mjs`:
   - Format: `<type>(<optional-scope>): <english summary>`
   - Allowed types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.

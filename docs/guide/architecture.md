@@ -1,3 +1,7 @@
+---
+description: "Deep dive into Watchpost's engineering architecture: pure-Go WAL SQLite split pools, enqueue-time SHA-256 CAS vault, atomic queue leases, two-stage Store-to-Notify pipelines, and O(1) streaming."
+---
+
 # Architecture & Data Flow
 
 Watchpost runs all subsystems—HTTP API, embedded Web Console, directory watcher, cron scheduler, delivery worker pool, and background maintenance—inside a single Go process backed by one SQLite database and an on-disk Content-Addressable Storage (CAS) Blob Vault.

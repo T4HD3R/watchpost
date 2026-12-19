@@ -1,3 +1,7 @@
+---
+description: "Launch Watchpost in 60 seconds using a single binary or Docker Compose, configure your first watch folder and channel, and verify end-to-end file delivery."
+---
+
 # 60-Second Quickstart
 
 This guide takes you from zero to your first verified artifact delivery in under a minute.

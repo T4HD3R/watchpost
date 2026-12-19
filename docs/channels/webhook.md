@@ -1,4 +1,10 @@
+---
+description: "Configure Watchpost's SSRF-protected Webhook driver with 4 streaming payload modes (envelope, json_template, raw_file, multipart), OAuth2 auto-refresh, and HMAC-SHA256 verification examples."
+---
+
 # Webhook Channel
+
+<ChannelLogoStrip category="webhook" />
 
 The `webhook` driver (`internal/channels/webhook/driver.go`) delivers SSRF-protected, authenticated HTTP requests in four streaming payload modes up to `WATCHPOST_MAX_WEBHOOK_BYTES` (default `2 GiB`).
 

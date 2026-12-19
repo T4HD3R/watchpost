@@ -1,3 +1,7 @@
+---
+description: "Reference for Watchpost's sandboxed Pongo2 template variables, visual Email Block/Markdown/HTML composer, 5-platform IM Format Studio, S3 object key templates, and Webhook JSON templates."
+---
+
 # Templates & Variables
 
 Watchpost uses a sandboxed [Pongo2](https://github.com/flosch/pongo2) (Jinja2/Django-style) template engine (`internal/composer`) paired with Goldmark GFM Markdown rendering and platform-specific Markdown dialect adapters.

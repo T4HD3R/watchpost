@@ -1,3 +1,7 @@
+---
+description: "Explore Watchpost's three file ingest modes: real-time Watch Folders with settle debouncing and watermarks, timezone-aware Scheduled Collection with freshness checks, and HTTP Streaming Ingest."
+---
+
 # Ingest Modes
 
 Watchpost supports three complementary ways to ingest artifacts into its CAS Blob Vault and delivery queue. Every mode feeds the same rule engine, template renderer, and 12 channel drivers.

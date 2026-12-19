@@ -1,4 +1,10 @@
+---
+description: "Overview of Watchpost's 12 unified streaming delivery drivers across Email, Instant Messaging, S3 Object Storage, and Webhooks, including AES-256-GCM encryption, live tests, rate limiting, and fallback routing."
+---
+
 # Channel Overview
+
+<ChannelLogoStrip category="all" />
 
 Every outbound destination in Watchpost—whether it delivers to an inbox, a team chat room, an object store, or an HTTP service—shares a single unified `channels` table and Go `ChannelDriver` interface (`internal/channels/registry.go`).
 

@@ -1,3 +1,7 @@
+---
+description: "Watchpost CLI reference for serve, check, user create, openapi, and version commands and flags."
+---
+
 # CLI Reference
 
 Watchpost compiles into a single self-contained executable (`cmd/watchpost/main.go`). Running `watchpost` with no arguments defaults to `watchpost serve`.

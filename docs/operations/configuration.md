@@ -1,3 +1,7 @@
+---
+description: "Complete Watchpost configuration reference covering all 44 environment variables, precedence rules, startup validation, and an annotated production watchpost.yaml."
+---
+
 # Configuration Reference
 
 Watchpost requires zero external services and boots out of the box with single-machine defaults. Every option can be configured through environment variables or an optional YAML file (`internal/config/config.go`).

@@ -1,4 +1,10 @@
+---
+description: "Configure Watchpost's pure-Go SigV4 S3 object storage driver for AWS S3, Cloudflare R2, MinIO, Backblaze B2, and DigitalOcean Spaces with multipart uploads and presigned URLs."
+---
+
 # Object Storage Channel (`s3`)
+
+<ChannelLogoStrip category="storage" />
 
 The `s3` driver (`internal/channels/storage/s3.go`) is a zero-dependency, pure-Go **AWS Signature Version 4 (`AWS4-HMAC-SHA256`)** client compatible with AWS S3, Cloudflare R2, MinIO, Backblaze B2, DigitalOcean Spaces, and other S3-compatible object stores.
 

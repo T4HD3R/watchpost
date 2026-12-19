@@ -1,3 +1,7 @@
+---
+description: "Operate Watchpost in production with health probes, 8 custom Prometheus metrics, bypass status alerts, audit logs, CAS storage GC, and consistent SQLite backup and restore procedures."
+---
+
 # Observability & Maintenance
 
 Watchpost ships built-in liveness/readiness probes, an isolated Prometheus metrics registry, structured `slog` logs, an administrative audit trail, CAS storage controls, and straightforward SQLite backup procedures.

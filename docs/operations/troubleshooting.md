@@ -1,3 +1,7 @@
+---
+description: "Watchpost troubleshooting runbook for sandbox denials, internal SSRF allowlisting, production setup tokens, OIDC callbacks, oversized email attachments, NFS/SMB watching, and queue recovery."
+---
+
 # Troubleshooting Runbook
 
 Fast diagnostics for the most common operational errors in Watchpost.

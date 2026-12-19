@@ -1,3 +1,7 @@
+---
+description: "Avoid 25 MiB email attachment bounces with Watchpost's two-stage S3 presigned URLs and built-in /d/{token} HTTP-Range resumable download vault."
+---
+
 # Signed Downloads & Download Vault
 
 Sending multi-megabyte binaries directly over email or chat channels is brittle: SMTP servers reject messages over 25 MiB, chat webhooks have strict file caps, and re-uploading the same file to multiple recipients wastes bandwidth.
