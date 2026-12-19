@@ -10,8 +10,8 @@
     "openapi:sync": "node scripts/sync-openapi.mjs"
   },
   "devDependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
     "@fontsource/jetbrains-mono": "^5.2.5",
-    "@fontsource/montserrat": "^5.2.5",
     "mermaid": "^11.4.1",
     "vitepress": "^1.6.3"
   }

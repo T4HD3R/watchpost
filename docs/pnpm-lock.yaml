@@ -8,10 +8,10 @@ importers:
 
   .:
     devDependencies:
-      '@fontsource/jetbrains-mono':
-        specifier: ^5.2.5
+      '@fontsource-variable/geist':
+        specifier: ^5.3.1
         version: 5.3.1
-      '@fontsource/montserrat':
+      '@fontsource/jetbrains-mono':
         specifier: ^5.2.5
         version: 5.3.1
       mermaid:
@@ -286,11 +286,11 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@fontsource-variable/geist@5.3.1':
+    resolution: {integrity: sha512-s87HOQJ5W0CjbcUleorSPFCZHs/P8i/a3Pl/OWU6U0LAKJAY01HuwVe2JRshu0agZCQnuf8SYDZDp0RuBWN38w==}
+
   '@fontsource/jetbrains-mono@5.3.1':
     resolution: {integrity: sha512-3OfoLKmS/+uhTMWUhJRlrzkw/1L0fFQ76nMa6KEa4XooF2vI1h8kFIf2G7LOt9GMiYnXWHBfFKwDjrpjqy/5bQ==}
-
-  '@fontsource/montserrat@5.3.1':
-    resolution: {integrity: sha512-VdIu3cnNYsyqT7MNt6IV9vLdSjFnoI+ZoZwSoY6Rs28fWKsd9kZ76JcwE2i9ONC98Tkadvrhjy838WMnGa+NwQ==}
 
   '@iconify-json/simple-icons@1.2.107':
     resolution: {integrity: sha512-rSewGYyWwItIp+wn9sUC6V4ILwwkOxYaVVrw3Tn/oL3R1OuQUEvgyY7Tu9B9sJCBwq2b2yogbyJ7xaxa7EFXFA==}
@@ -1443,9 +1443,9 @@ snapshots:
   '@esbuild/win32-x64@0.21.5':
     optional: true
 
-  '@fontsource/jetbrains-mono@5.3.1': {}
+  '@fontsource-variable/geist@5.3.1': {}
 
-  '@fontsource/montserrat@5.3.1': {}
+  '@fontsource/jetbrains-mono@5.3.1': {}
 
   '@iconify-json/simple-icons@1.2.107':
     dependencies:

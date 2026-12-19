@@ -1,50 +1,54 @@
-/* Watchpost Documentation Theme
- * Aligned with web/src/styles/tokens.css:
- *   Light primary: Deep Spruce Teal (#186066, hover #124c51, soft #e8f4f5)
- *   Dark primary:  Luminous Spruce Teal (#57B2B8, hover #72c7cd, canvas #0f1617, surface #141e20)
- * Display typography: Montserrat (bundled via @fontsource/montserrat)
+/* Watchpost Documentation Theme — Architectural Editorial Edition
+ * Inspired by Mintlify's restrained hairline grid aesthetic, paired with Watchpost's
+ * Deep Spruce Teal brand accent and Console typography (Geist Variable + JetBrains Mono).
+ *   Light primary: Deep Spruce Teal (#186066, hover #124c51) on pure #ffffff canvas
+ *   Dark primary:  Luminous Spruce Teal (#57B2B8, hover #72c7cd) on neutral #0f1212 charcoal
  */
 
 :root {
-  --vp-font-family-display:
-    "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --vp-font-family-base:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    "Geist Variable", "Geist", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei UI", "Noto Sans SC", sans-serif;
+  --vp-font-family-display: var(--vp-font-family-base);
   --vp-font-family-mono:
     "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Brand palette (Light) */
+  /* Brand palette (Light) — surgical Spruce Teal */
   --vp-c-brand-1: #186066;
   --vp-c-brand-2: #124c51;
   --vp-c-brand-3: #0e3d42;
-  --vp-c-brand-soft: #e8f4f5;
+  --vp-c-brand-soft: rgba(24, 96, 102, 0.08);
 
-  /* Teal-tinted neutral surfaces (Light) */
-  --vp-c-bg: #f7fafb;
-  --vp-c-bg-alt: #eff5f6;
+  /* Crisp neutral surfaces (Light) */
+  --vp-c-bg: #ffffff;
+  --vp-c-bg-alt: #f8fafa;
   --vp-c-bg-elv: #ffffff;
-  --vp-c-bg-soft: #eef5f6;
+  --vp-c-bg-soft: #f4f6f6;
 
-  --vp-c-border: #d7e5e6;
-  --vp-c-divider: #e1ecee;
-  --vp-c-gutter: #e1ecee;
+  /* Architectural hairlines */
+  --vp-c-border: rgba(15, 23, 24, 0.11);
+  --vp-c-divider: rgba(15, 23, 24, 0.08);
+  --vp-c-gutter: rgba(15, 23, 24, 0.08);
 
-  --vp-c-text-1: #142325;
-  --vp-c-text-2: #3d5255;
-  --vp-c-text-3: #63797c;
+  /* Editorial ink hierarchy */
+  --vp-c-text-1: #111616;
+  --vp-c-text-2: #4b5657;
+  --vp-c-text-3: #768486;
 
-  /* Hero styling */
-  --vp-home-hero-name-color: transparent;
-  --vp-home-hero-name-background: linear-gradient(125deg, #186066 0%, #27838a 60%, #57B2B8 100%);
-  --vp-home-hero-image-background-image: radial-gradient(
-    circle at 50% 50%,
-    rgba(24, 96, 102, 0.22) 0%,
-    rgba(87, 178, 184, 0.08) 45%,
-    transparent 70%
-  );
-  --vp-home-hero-image-filter: blur(44px);
+  /* Shell chrome */
+  --vp-nav-height: 60px;
+  --vp-nav-bg-color: rgba(255, 255, 255, 0.9);
+  --vp-sidebar-bg-color: #ffffff;
+  --vp-sidebar-width: 264px;
+  --vp-layout-max-width: 1440px;
 
-  /* Buttons */
+  /* Hero: solid ink & zero radial glow */
+  --vp-home-hero-name-color: var(--vp-c-brand-1);
+  --vp-home-hero-name-background: transparent;
+  --vp-home-hero-image-background-image: none;
+  --vp-home-hero-image-filter: none;
+
+  /* Crisp rectangular buttons */
   --vp-button-brand-border: transparent;
   --vp-button-brand-text: #ffffff;
   --vp-button-brand-bg: #186066;
@@ -55,132 +59,695 @@
   --vp-button-brand-active-text: #ffffff;
   --vp-button-brand-active-bg: #0e3d42;
 
-  --vp-button-alt-border: #cde0e2;
-  --vp-button-alt-text: #142325;
+  --vp-button-alt-border: rgba(15, 23, 24, 0.14);
+  --vp-button-alt-text: #111616;
   --vp-button-alt-bg: #ffffff;
-  --vp-button-alt-hover-border: #186066;
-  --vp-button-alt-hover-text: #186066;
-  --vp-button-alt-hover-bg: #e8f4f5;
+  --vp-button-alt-hover-border: rgba(15, 23, 24, 0.28);
+  --vp-button-alt-hover-text: #111616;
+  --vp-button-alt-hover-bg: #f4f6f6;
 
-  /* Custom blocks */
-  --vp-custom-block-tip-border: rgba(24, 96, 102, 0.28);
-  --vp-custom-block-tip-text: #124c51;
-  --vp-custom-block-tip-bg: #e8f4f5;
-  --vp-custom-block-tip-code-bg: rgba(24, 96, 102, 0.1);
+  /* Code & inline code */
+  --vp-code-color: #111616;
+  --vp-code-bg: #f3f5f5;
+  --vp-code-block-bg: #f7f9f9;
+  --vp-code-block-divider-color: rgba(15, 23, 24, 0.08);
+  --vp-code-tab-bg: #f7f9f9;
+  --vp-code-tab-divider: rgba(15, 23, 24, 0.08);
+  --vp-code-tab-text-color: #5c6869;
+  --vp-code-tab-hover-text-color: #111616;
+  --vp-code-tab-active-text-color: #111616;
+  --vp-code-tab-active-bar-color: #186066;
+  --vp-code-copy-code-bg: #ffffff;
+  --vp-code-copy-code-hover-bg: #f4f6f6;
+  --vp-code-copy-code-border-color: rgba(15, 23, 24, 0.11);
+  --vp-code-copy-code-hover-border-color: rgba(15, 23, 24, 0.22);
+
+  /* Semantic callouts (Mintlify crisp framed style) */
+  --vp-custom-block-font-size: 14px;
+  --vp-custom-block-tip-border: rgba(24, 96, 102, 0.24);
+  --vp-custom-block-tip-text: #16484d;
+  --vp-custom-block-tip-bg: rgba(24, 96, 102, 0.045);
+  --vp-custom-block-tip-code-bg: rgba(24, 96, 102, 0.08);
+
+  --vp-custom-block-info-border: rgba(37, 99, 235, 0.22);
+  --vp-custom-block-info-text: #1e40af;
+  --vp-custom-block-info-bg: rgba(37, 99, 235, 0.045);
+  --vp-custom-block-info-code-bg: rgba(37, 99, 235, 0.08);
+
+  --vp-custom-block-warning-border: rgba(180, 83, 9, 0.24);
+  --vp-custom-block-warning-text: #854d0e;
+  --vp-custom-block-warning-bg: rgba(217, 119, 6, 0.055);
+  --vp-custom-block-warning-code-bg: rgba(217, 119, 6, 0.1);
+
+  --vp-custom-block-danger-border: rgba(185, 28, 28, 0.24);
+  --vp-custom-block-danger-text: #991b1b;
+  --vp-custom-block-danger-bg: rgba(220, 38, 38, 0.045);
+  --vp-custom-block-danger-code-bg: rgba(220, 38, 38, 0.08);
+
+  --vp-custom-block-details-border: rgba(15, 23, 24, 0.11);
+  --vp-custom-block-details-text: #111616;
+  --vp-custom-block-details-bg: #f8fafa;
+  --vp-custom-block-details-code-bg: #eef2f2;
+
+  /* Custom architectural radius scale */
+  --wp-radius-xs: 3px;
+  --wp-radius-sm: 4px;
+  --wp-radius-md: 6px;
 }
 
 .dark {
-  /* Brand palette (Dark) */
-  --vp-c-brand-1: #57B2B8;
+  /* Brand palette (Dark) — luminous Spruce Teal */
+  --vp-c-brand-1: #57b2b8;
   --vp-c-brand-2: #72c7cd;
   --vp-c-brand-3: #8bd6db;
-  --vp-c-brand-soft: rgba(87, 178, 184, 0.15);
+  --vp-c-brand-soft: rgba(87, 178, 184, 0.12);
 
-  /* Spruce-tinted dark surfaces */
-  --vp-c-bg: #0f1617;
-  --vp-c-bg-alt: #0b1112;
-  --vp-c-bg-elv: #141e20;
-  --vp-c-bg-soft: #141e20;
+  /* Neutral charcoal surfaces aligned with Watchpost Console OKLCH */
+  --vp-c-bg: #0f1212;
+  --vp-c-bg-alt: #0b0e0e;
+  --vp-c-bg-elv: #141818;
+  --vp-c-bg-soft: #161b1b;
 
-  --vp-c-border: #233437;
-  --vp-c-divider: #1d2c2f;
-  --vp-c-gutter: #182426;
+  --vp-c-border: rgba(255, 255, 255, 0.1);
+  --vp-c-divider: rgba(255, 255, 255, 0.075);
+  --vp-c-gutter: rgba(255, 255, 255, 0.075);
 
-  --vp-c-text-1: #eef6f7;
-  --vp-c-text-2: #a9c1c4;
-  --vp-c-text-3: #769094;
+  --vp-c-text-1: #edf1f1;
+  --vp-c-text-2: #a0acac;
+  --vp-c-text-3: #6c797a;
 
-  --vp-home-hero-name-background: linear-gradient(125deg, #edf6f7 0%, #72c7cd 45%, #57B2B8 100%);
-  --vp-home-hero-image-background-image: radial-gradient(
-    circle at 50% 50%,
-    rgba(87, 178, 184, 0.26) 0%,
-    rgba(24, 96, 102, 0.12) 48%,
-    transparent 72%
-  );
+  --vp-nav-bg-color: rgba(15, 18, 18, 0.9);
+  --vp-sidebar-bg-color: #0f1212;
 
-  --vp-button-brand-text: #0b1415;
-  --vp-button-brand-bg: #57B2B8;
-  --vp-button-brand-hover-text: #0b1415;
+  --vp-home-hero-name-color: #57b2b8;
+  --vp-home-hero-name-background: transparent;
+  --vp-home-hero-image-background-image: none;
+
+  --vp-button-brand-text: #091010;
+  --vp-button-brand-bg: #57b2b8;
+  --vp-button-brand-hover-text: #091010;
   --vp-button-brand-hover-bg: #72c7cd;
-  --vp-button-brand-active-text: #0b1415;
+  --vp-button-brand-active-text: #091010;
   --vp-button-brand-active-bg: #8bd6db;
 
-  --vp-button-alt-border: #2a4044;
-  --vp-button-alt-text: #e6f2f3;
-  --vp-button-alt-bg: #141e20;
-  --vp-button-alt-hover-border: #57B2B8;
-  --vp-button-alt-hover-text: #72c7cd;
-  --vp-button-alt-hover-bg: rgba(87, 178, 184, 0.12);
+  --vp-button-alt-border: rgba(255, 255, 255, 0.14);
+  --vp-button-alt-text: #edf1f1;
+  --vp-button-alt-bg: transparent;
+  --vp-button-alt-hover-border: rgba(255, 255, 255, 0.28);
+  --vp-button-alt-hover-text: #ffffff;
+  --vp-button-alt-hover-bg: rgba(255, 255, 255, 0.04);
 
-  --vp-custom-block-tip-border: rgba(87, 178, 184, 0.35);
+  --vp-code-color: #e4ebeb;
+  --vp-code-bg: rgba(255, 255, 255, 0.06);
+  --vp-code-block-bg: #131717;
+  --vp-code-block-divider-color: rgba(255, 255, 255, 0.08);
+  --vp-code-tab-bg: #131717;
+  --vp-code-tab-divider: rgba(255, 255, 255, 0.08);
+  --vp-code-tab-text-color: #889696;
+  --vp-code-tab-hover-text-color: #edf1f1;
+  --vp-code-tab-active-text-color: #edf1f1;
+  --vp-code-tab-active-bar-color: #57b2b8;
+  --vp-code-copy-code-bg: #181d1d;
+  --vp-code-copy-code-hover-bg: #1f2626;
+  --vp-code-copy-code-border-color: rgba(255, 255, 255, 0.1);
+  --vp-code-copy-code-hover-border-color: rgba(255, 255, 255, 0.22);
+
+  --vp-custom-block-tip-border: rgba(87, 178, 184, 0.26);
   --vp-custom-block-tip-text: #a5dfe3;
-  --vp-custom-block-tip-bg: rgba(87, 178, 184, 0.12);
-  --vp-custom-block-tip-code-bg: rgba(87, 178, 184, 0.18);
+  --vp-custom-block-tip-bg: rgba(87, 178, 184, 0.065);
+  --vp-custom-block-tip-code-bg: rgba(87, 178, 184, 0.14);
+
+  --vp-custom-block-info-border: rgba(96, 165, 250, 0.24);
+  --vp-custom-block-info-text: #93c5fd;
+  --vp-custom-block-info-bg: rgba(59, 130, 246, 0.075);
+  --vp-custom-block-info-code-bg: rgba(59, 130, 246, 0.15);
+
+  --vp-custom-block-warning-border: rgba(251, 191, 36, 0.24);
+  --vp-custom-block-warning-text: #fcd34d;
+  --vp-custom-block-warning-bg: rgba(245, 158, 11, 0.07);
+  --vp-custom-block-warning-code-bg: rgba(245, 158, 11, 0.15);
+
+  --vp-custom-block-danger-border: rgba(248, 113, 113, 0.26);
+  --vp-custom-block-danger-text: #fca5a5;
+  --vp-custom-block-danger-bg: rgba(239, 68, 68, 0.075);
+  --vp-custom-block-danger-code-bg: rgba(239, 68, 68, 0.15);
+
+  --vp-custom-block-details-border: rgba(255, 255, 255, 0.1);
+  --vp-custom-block-details-text: #edf1f1;
+  --vp-custom-block-details-bg: #131717;
+  --vp-custom-block-details-code-bg: rgba(255, 255, 255, 0.06);
 }
 
-/* Navbar lockup & Hero mark sizing */
+/* ============================================================================
+ * SSR-safe Theme Visibility Helpers
+ * ========================================================================== */
+
+.dark .wp-only-light {
+  display: none !important;
+}
+
+html:not(.dark) .wp-only-dark {
+  display: none !important;
+}
+
+/* ============================================================================
+ * Architectural Navigation Bar
+ * ========================================================================== */
+
+.VPNavBar {
+  border-bottom: 1px solid var(--vp-c-divider) !important;
+  background-color: var(--vp-nav-bg-color) !important;
+  backdrop-filter: saturate(140%) blur(10px);
+  -webkit-backdrop-filter: saturate(140%) blur(10px);
+}
+
+.VPNavBar.has-sidebar .content-body,
+.VPNavBar.home .content-body {
+  background-color: transparent !important;
+}
+
+.VPNavBar .divider,
+.VPNavBar .divider-line {
+  display: none !important;
+}
+
 .VPNavBarTitle .logo {
-  height: 28px;
+  height: 24px;
   width: auto;
 }
 
-.VPHero .image-src {
-  width: 192px;
-  height: 192px;
-  max-width: 192px;
-  max-height: 192px;
+.VPNavBarTitle.has-sidebar .title {
+  border-bottom-color: transparent !important;
 }
 
-/* Display typography */
-.VPHero .name,
-.VPHero .text,
-.vp-doc h1,
-.vp-doc h2,
-.vp-doc h3,
-.VPFeature .title {
-  font-family: var(--vp-font-family-display);
-  letter-spacing: -0.02em;
+@media (min-width: 960px) {
+  .VPNavBarTitle.has-sidebar {
+    border-right: 1px solid var(--vp-c-divider);
+  }
 }
 
-.VPHero .name {
-  font-weight: 800;
-  letter-spacing: 0.04em;
+.VPNavBarMenuLink {
+  position: relative;
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
+  color: var(--vp-c-text-2) !important;
+  line-height: var(--vp-nav-height) !important;
 }
 
-.VPHero .text {
-  font-weight: 700;
+.VPNavBarMenuLink:hover {
+  color: var(--vp-c-text-1) !important;
+}
+
+.VPNavBarMenuLink.active {
+  color: var(--vp-c-text-1) !important;
+}
+
+.VPNavBarMenuLink.active::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 2px;
+  background: var(--vp-c-brand-1);
+}
+
+/* Crisp rectangular search button */
+.VPNavBarSearch .DocSearch-Button {
+  height: 34px !important;
+  border-radius: var(--wp-radius-sm) !important;
+  border: 1px solid var(--vp-c-border) !important;
+  background: var(--vp-c-bg-soft) !important;
+  padding: 0 10px 0 11px !important;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.VPNavBarSearch .DocSearch-Button:hover {
+  border-color: var(--vp-c-text-3) !important;
+  background: var(--vp-c-bg) !important;
+}
+
+.VPNavBarSearch .DocSearch-Button-Placeholder {
+  font-size: 0.8125rem !important;
+  font-weight: 400 !important;
+  color: var(--vp-c-text-3) !important;
+}
+
+.VPNavBarSearch .DocSearch-Button-Keys {
+  gap: 2px;
+}
+
+.VPNavBarSearch .DocSearch-Button-Key {
+  border-radius: var(--wp-radius-xs) !important;
+  border-color: var(--vp-c-border) !important;
+  background: var(--vp-c-bg) !important;
+  font-family: var(--vp-font-family-mono) !important;
+  font-size: 0.6875rem !important;
+  color: var(--vp-c-text-3) !important;
+}
+
+/* Dropdown flyout menus — sharp corners, clean hairline */
+.VPMenu {
+  border-radius: var(--wp-radius-sm) !important;
+  border: 1px solid var(--vp-c-border) !important;
+  background: var(--vp-c-bg-elv) !important;
+  box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.14) !important;
+  padding: 6px !important;
+}
+
+.dark .VPMenu {
+  box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.55) !important;
+}
+
+.VPMenuLink .link {
+  border-radius: var(--wp-radius-xs) !important;
+  font-size: 0.8125rem !important;
+  font-weight: 500 !important;
+}
+
+/* Local search modal — sharp architectural styling */
+.VPLocalSearchBox .shell {
+  border-radius: var(--wp-radius-md) !important;
+  border: 1px solid var(--vp-c-border) !important;
+  box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.35) !important;
+}
+
+.VPLocalSearchBox .search-bar {
+  border-radius: var(--wp-radius-sm) !important;
+}
+
+.VPLocalSearchBox .result {
+  border-radius: var(--wp-radius-sm) !important;
+}
+
+/* ============================================================================
+ * Architectural Left Sidebar (Flat Canvas + 1px Right Hairline)
+ * ========================================================================== */
+
+@media (min-width: 960px) {
+  .VPSidebar {
+    border-right: 1px solid var(--vp-c-divider) !important;
+    background-color: var(--vp-sidebar-bg-color) !important;
+  }
+
+  .VPSidebar .curtain {
+    background-color: var(--vp-sidebar-bg-color) !important;
+  }
+}
+
+.VPSidebar .group + .group {
+  border-top: 1px solid var(--vp-c-divider) !important;
+  padding-top: 14px !important;
+}
+
+.VPSidebarItem.level-0 > .item > .text {
+  font-size: 0.78rem !important;
+  font-weight: 500 !important;
+  color: var(--vp-c-text-3) !important;
+  letter-spacing: 0.01em;
+}
+
+.VPSidebarItem.level-1 > .item > .link {
+  position: relative;
+  padding: 4px 0 !important;
+}
+
+.VPSidebarItem.level-1 > .item > .link > .text {
+  font-size: 0.845rem !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
+  color: var(--vp-c-text-2) !important;
+  transition: color 0.15s ease;
+}
+
+.VPSidebarItem.level-1 > .item > .link:hover > .text {
+  color: var(--vp-c-text-1) !important;
+}
+
+.VPSidebarItem.level-1.is-active > .item > .link > .text {
+  color: var(--vp-c-brand-1) !important;
+  font-weight: 500 !important;
+}
+
+/* ============================================================================
+ * Right Outline TOC — Mintlify Numbered Index (01, 02, 03...)
+ * ========================================================================== */
+
+.VPDocAsideOutline .content {
+  border-left: 1px solid var(--vp-c-divider) !important;
+  padding-left: 16px !important;
+}
+
+.VPDocAsideOutline .outline-title {
+  font-size: 0.75rem !important;
+  font-weight: 500 !important;
+  color: var(--vp-c-text-3) !important;
+  letter-spacing: 0.02em;
+  line-height: 32px !important;
+}
+
+.VPDocAsideOutline .outline-marker {
+  width: 2px !important;
+  height: 16px !important;
+  left: -1px !important;
+  border-radius: 0 !important;
+  background-color: var(--vp-c-brand-1) !important;
+}
+
+.VPDocAsideOutline .VPDocOutlineItem.root {
+  counter-reset: wp-toc;
+}
+
+.VPDocAsideOutline .VPDocOutlineItem.root > li {
+  counter-increment: wp-toc;
+}
+
+.VPDocAsideOutline .outline-link {
+  display: block !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.8125rem !important;
+  font-weight: 400 !important;
+  line-height: 32px !important;
+  color: var(--vp-c-text-3) !important;
+  transition: color 0.15s ease;
+}
+
+.VPDocAsideOutline .VPDocOutlineItem.root > li > .outline-link::before {
+  content: counter(wp-toc, decimal-leading-zero);
+  display: inline-block;
+  font-family: var(--vp-font-family-mono);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--vp-c-text-3);
+  opacity: 0.65;
+  margin-right: 8px;
+}
+
+.VPDocAsideOutline .outline-link:hover {
+  color: var(--vp-c-text-1) !important;
+}
+
+.VPDocAsideOutline .outline-link.active {
+  color: var(--vp-c-brand-1) !important;
+  font-weight: 500 !important;
+}
+
+.VPDocAsideOutline .VPDocOutlineItem.root > li > .outline-link.active::before {
+  color: var(--vp-c-brand-1);
+  opacity: 1;
+}
+
+/* ============================================================================
+ * Documentation Page Typography & Reading Elements
+ * ========================================================================== */
+
+.vp-doc {
+  color: var(--vp-c-text-2);
+  font-size: 0.9375rem;
+  line-height: 1.72;
 }
 
 .vp-doc h1 {
-  font-weight: 700;
+  font-family: var(--vp-font-family-display);
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1.24;
+  letter-spacing: -0.025em;
+  color: var(--vp-c-text-1);
+  margin-top: 0;
+  margin-bottom: 1rem;
 }
 
 .vp-doc h2 {
-  font-weight: 700;
-  border-top-color: var(--vp-c-divider);
+  font-family: var(--vp-font-family-display);
+  font-size: 1.3125rem;
+  font-weight: 600;
+  line-height: 1.32;
+  letter-spacing: -0.018em;
+  color: var(--vp-c-text-1);
+  border-top: 1px solid var(--vp-c-divider);
+  margin-top: 2.75rem;
+  padding-top: 1.5rem;
+  margin-bottom: 0.9rem;
 }
 
-/* Cards and landing sections */
-.VPFeature {
+.vp-doc h3 {
+  font-family: var(--vp-font-family-display);
+  font-size: 1.03rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: var(--vp-c-text-1);
+  margin-top: 1.85rem;
+}
+
+.vp-doc h4 {
+  font-weight: 600;
+  color: var(--vp-c-text-1);
+}
+
+.vp-doc strong {
+  font-weight: 600;
+  color: var(--vp-c-text-1);
+}
+
+.vp-doc p,
+.vp-doc li {
+  line-height: 1.72;
+}
+
+.vp-doc a {
+  color: var(--vp-c-text-1);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: rgba(24, 96, 102, 0.35);
+  text-underline-offset: 3px;
+  transition:
+    color 0.15s ease,
+    text-decoration-color 0.15s ease;
+}
+
+.dark .vp-doc a {
+  text-decoration-color: rgba(87, 178, 184, 0.4);
+}
+
+.vp-doc a:hover {
+  color: var(--vp-c-brand-1);
+  text-decoration-color: var(--vp-c-brand-1);
+}
+
+.vp-doc a.header-anchor {
+  text-decoration: none;
+  color: var(--vp-c-text-3);
+}
+
+/* CJK typography rhythm */
+:lang(zh-CN) .vp-doc h1,
+:lang(zh-CN) .vp-doc h2,
+:lang(zh-CN) .vp-doc h3,
+:lang(zh-CN) .wp-section-title {
+  letter-spacing: -0.012em;
+}
+
+:lang(zh-CN) .vp-doc p,
+:lang(zh-CN) .vp-doc li {
+  line-height: 1.82;
+}
+
+/* Inline code — understated architectural chip */
+.vp-doc :not(pre) > code {
+  font-family: var(--vp-font-family-mono);
+  font-size: 0.84em;
+  font-weight: 450;
+  padding: 0.12em 0.38em;
+  border-radius: var(--wp-radius-xs);
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-code-bg);
+  color: var(--vp-code-color);
+}
+
+.vp-doc a > code {
+  color: var(--vp-c-brand-1);
+}
+
+/* Code blocks — razor hairline frame */
+.vp-doc div[class*="language-"] {
+  border-radius: var(--wp-radius-sm) !important;
   border: 1px solid var(--vp-c-border);
-  background-color: var(--vp-c-bg-elv);
-  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  background-color: var(--vp-code-block-bg) !important;
+  margin: 1.25rem 0;
 }
 
-.VPFeature:hover {
-  border-color: var(--vp-c-brand-1);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px -12px rgba(24, 96, 102, 0.22);
+.vp-doc div[class*="language-"] pre code {
+  font-size: 0.8125rem;
+  line-height: 1.65;
 }
 
-/* Mermaid diagram frame */
+.vp-doc div[class*="language-"] > button.copy {
+  border-radius: var(--wp-radius-xs) !important;
+  border: 1px solid var(--vp-code-copy-code-border-color);
+  width: 32px;
+  height: 32px;
+  top: 10px;
+  right: 10px;
+}
+
+/* Code groups — Mintlify underline tab header */
+.vp-doc .vp-code-group {
+  margin: 1.25rem 0;
+}
+
+.vp-doc .vp-code-group .tabs {
+  border-radius: var(--wp-radius-sm) var(--wp-radius-sm) 0 0 !important;
+  border: 1px solid var(--vp-c-border);
+  border-bottom: 1px solid var(--vp-c-divider);
+  background-color: var(--vp-code-tab-bg) !important;
+  box-shadow: none !important;
+  padding: 0 6px !important;
+}
+
+.vp-doc .vp-code-group .tabs label {
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 40px;
+  padding: 0 12px;
+}
+
+.vp-doc .vp-code-group .tabs label::after {
+  left: 10px !important;
+  right: 10px !important;
+  bottom: -1px !important;
+  height: 2px !important;
+  border-radius: 0 !important;
+}
+
+.vp-doc .vp-code-group .blocks div[class*="language-"] {
+  border-top: none !important;
+  border-radius: 0 0 var(--wp-radius-sm) var(--wp-radius-sm) !important;
+  margin: 0 !important;
+}
+
+/* Editorial Tables — horizontal rules only, zero zebra stripes */
+.vp-doc table {
+  display: table;
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  font-size: 0.875rem;
+  border-top: 1px solid var(--vp-c-border);
+  border-bottom: 1px solid var(--vp-c-border);
+}
+
+.vp-doc tr {
+  background-color: transparent !important;
+  border-top: none;
+  border-bottom: 1px solid var(--vp-c-divider);
+  transition: background-color 0.12s ease;
+}
+
+.vp-doc tbody tr:hover {
+  background-color: var(--vp-c-bg-soft) !important;
+}
+
+.vp-doc tr:last-child {
+  border-bottom: none;
+}
+
+.vp-doc th,
+.vp-doc td {
+  border: none !important;
+  padding: 0.72rem 0.9rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.vp-doc th {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--vp-c-text-3);
+  background: var(--vp-c-bg-alt);
+  border-bottom: 1px solid var(--vp-c-border) !important;
+  letter-spacing: 0.02em;
+}
+
+.vp-doc td {
+  color: var(--vp-c-text-2);
+}
+
+/* Callouts — sharp architectural frames */
+.vp-doc .custom-block {
+  border-radius: var(--wp-radius-sm) !important;
+  border-width: 1px !important;
+  padding: 0.9rem 1.1rem 0.95rem !important;
+  margin: 1.35rem 0;
+}
+
+.vp-doc .custom-block-title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  margin-bottom: 0.25rem;
+}
+
+.vp-doc .custom-block p {
+  line-height: 1.65;
+}
+
+/* Blockquotes */
+.vp-doc blockquote {
+  border-left: 2px solid var(--vp-c-brand-1);
+  padding-left: 1rem;
+  color: var(--vp-c-text-2);
+}
+
+/* Doc footer prev/next cards */
+.VPDocFooter .pager-link {
+  border-radius: var(--wp-radius-sm) !important;
+  border: 1px solid var(--vp-c-border) !important;
+  background: var(--vp-c-bg) !important;
+  padding: 12px 16px !important;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.VPDocFooter .pager-link:hover {
+  border-color: var(--vp-c-brand-1) !important;
+  background: var(--vp-c-bg-alt) !important;
+}
+
+.VPDocFooter .desc {
+  font-size: 0.72rem;
+  color: var(--vp-c-text-3);
+}
+
+.VPDocFooter .title {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--vp-c-text-1);
+}
+
+.VPFooter {
+  border-top: 1px solid var(--vp-c-divider) !important;
+  background-color: var(--vp-c-bg) !important;
+}
+
+/* Mermaid diagram architectural frame */
 .wp-mermaid-frame {
   margin: 1.5rem 0;
   padding: 1.25rem;
-  border-radius: 12px;
+  border-radius: var(--wp-radius-sm);
   border: 1px solid var(--vp-c-border);
-  background: var(--vp-c-bg-elv);
+  background: var(--vp-c-bg);
   overflow-x: auto;
+}
+
+.dark .wp-mermaid-frame {
+  background: #131717;
 }
 
 .wp-mermaid-svg {
@@ -207,159 +774,465 @@
   padding: 1.5rem;
   text-align: center;
   color: var(--vp-c-text-3);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
+  font-family: var(--vp-font-family-mono);
 }
 
 .wp-mermaid-fallback {
   margin: 0;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   overflow-x: auto;
 }
 
-/* Landing page custom showcase grids */
+/* ============================================================================
+ * Homepage — Pure Architectural Grid, Zero Slop
+ * ========================================================================== */
+
+.VPHome {
+  background: var(--vp-c-bg) !important;
+}
+
+.VPHero {
+  padding-top: calc(var(--vp-nav-height) + var(--vp-layout-top-height, 0px) + 40px) !important;
+  padding-bottom: 48px !important;
+}
+
+.VPHero.has-image .container {
+  align-items: center;
+  gap: 3rem;
+}
+
+.VPHero.has-image .main {
+  max-width: 540px;
+}
+
+.VPHero.has-image .image {
+  order: 2;
+  margin: 2rem 0 0;
+  width: 100%;
+}
+
+.VPHero.has-image .image-container {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  margin: 0 auto;
+  transform: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.VPHero.has-image .image-bg {
+  display: none !important;
+}
+
+@media (min-width: 960px) {
+  .VPHero {
+    padding-top: calc(var(--vp-nav-height) + var(--vp-layout-top-height, 0px) + 64px) !important;
+    padding-bottom: 64px !important;
+  }
+
+  .VPHero.has-image .main {
+    width: calc(48% - 1.5rem);
+    max-width: 540px;
+  }
+
+  .VPHero.has-image .image {
+    margin: 0;
+    width: calc(52% - 1.5rem);
+    flex-grow: 1;
+  }
+
+  .VPHero.has-image .image-container {
+    width: 100%;
+    max-width: 530px;
+    margin-left: auto;
+    margin-right: 0;
+    transform: none;
+  }
+}
+
+.VPHero .name {
+  font-family: var(--vp-font-family-display);
+  font-size: clamp(1.95rem, 3vw, 2.7rem) !important;
+  font-weight: 600 !important;
+  line-height: 1.15 !important;
+  letter-spacing: -0.03em !important;
+  color: var(--vp-c-brand-1) !important;
+  background: none !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+.VPHero .text {
+  font-family: var(--vp-font-family-display);
+  font-weight: 500 !important;
+  font-size: clamp(1.8rem, 2.85vw, 2.5rem) !important;
+  line-height: 1.18 !important;
+  letter-spacing: -0.025em !important;
+  color: var(--vp-c-text-1) !important;
+  margin-top: 0.25rem;
+  text-wrap: balance;
+}
+
+:lang(zh-CN) .VPHero .text {
+  letter-spacing: -0.015em !important;
+  line-height: 1.26 !important;
+}
+
+.VPHero .tagline {
+  font-size: 0.98rem !important;
+  font-weight: 400 !important;
+  line-height: 1.68 !important;
+  color: var(--vp-c-text-2) !important;
+  max-width: 33rem;
+  padding-top: 14px !important;
+}
+
+.VPHero .actions {
+  padding-top: 24px !important;
+  gap: 8px;
+}
+
+.VPHero .action {
+  padding: 0 !important;
+}
+
+/* Override VitePress .VPButton.medium 20px pill radius cleanly */
+.VPHero .VPButton,
+.VPHero .VPButton.medium {
+  border-radius: var(--wp-radius-sm) !important;
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
+  padding: 0 18px !important;
+  height: 38px !important;
+  line-height: 36px !important;
+  letter-spacing: -0.005em;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+/* ============================================================================
+ * Homepage Sections — Hairline Grid Rhythm
+ * ========================================================================== */
+
 .wp-home-section {
   max-width: 1152px;
-  margin: 3.5rem auto 0;
+  margin: 4rem auto 0;
   padding: 0 24px;
+}
+
+.wp-home-section::before {
+  content: "";
+  display: block;
+  height: 1px;
+  background: var(--vp-c-divider);
+  margin-bottom: 3.25rem;
+}
+
+.wp-home-section-tight {
+  margin-top: 0;
+}
+
+.wp-home-section-tight::before {
+  display: none;
 }
 
 @media (min-width: 640px) {
   .wp-home-section {
-    padding: 0 48px;
+    padding-left: 48px;
+    padding-right: 48px;
   }
 }
 
 @media (min-width: 960px) {
   .wp-home-section {
-    padding: 0 64px;
+    padding-left: 64px;
+    padding-right: 64px;
   }
 }
 
 .wp-section-eyebrow {
-  font-family: var(--vp-font-family-display);
+  font-family: var(--vp-font-family-mono);
   font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   color: var(--vp-c-brand-1);
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.65rem;
 }
 
 .wp-section-title {
   font-family: var(--vp-font-family-display);
-  font-size: 1.75rem;
-  font-weight: 700;
+  font-size: clamp(1.45rem, 2.3vw, 1.9rem);
+  font-weight: 500;
   line-height: 1.25;
+  letter-spacing: -0.022em;
   color: var(--vp-c-text-1);
-  margin: 0 0 0.75rem;
+  margin: 0 0 0.7rem;
   border: none !important;
   padding: 0 !important;
+  text-wrap: balance;
 }
 
 .wp-section-lead {
-  font-size: 1rem;
-  line-height: 1.65;
+  font-size: 0.95rem;
+  line-height: 1.7;
   color: var(--vp-c-text-2);
-  max-width: 48rem;
-  margin: 0 0 1.5rem;
+  max-width: 46rem;
+  margin: 0 0 1.75rem;
 }
 
+.wp-section-lead code {
+  font-family: var(--vp-font-family-mono);
+  font-size: 0.85em;
+  padding: 0.1em 0.35em;
+  border-radius: var(--wp-radius-xs);
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-code-bg);
+  color: var(--vp-c-text-1);
+}
+
+.wp-section-lead a {
+  color: var(--vp-c-text-1);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: rgba(24, 96, 102, 0.38);
+  text-underline-offset: 3px;
+}
+
+.dark .wp-section-lead a {
+  text-decoration-color: rgba(87, 178, 184, 0.42);
+}
+
+.wp-section-lead a:hover {
+  color: var(--vp-c-brand-1);
+  text-decoration-color: var(--vp-c-brand-1);
+}
+
+/* Metrics strip — border-collapsed 4-column hairline grid */
 .wp-stats-strip {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 1rem;
-  margin: 2rem 0 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--vp-c-divider);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: var(--wp-radius-sm);
+  overflow: hidden;
+}
+
+@media (max-width: 959px) {
+  .wp-stats-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .wp-stats-strip {
+    grid-template-columns: 1fr;
+  }
 }
 
 .wp-stat-card {
-  padding: 1.15rem 1.25rem;
-  border-radius: 12px;
-  border: 1px solid var(--vp-c-border);
-  background: var(--vp-c-bg-elv);
+  padding: 1.35rem 1.45rem;
+  background: var(--vp-c-bg);
+  border: none;
+  border-radius: 0;
 }
 
 .wp-stat-value {
   font-family: var(--vp-font-family-display);
-  font-size: 1.35rem;
-  font-weight: 700;
-  color: var(--vp-c-brand-1);
-  line-height: 1.2;
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--vp-c-text-1);
+  line-height: 1.25;
 }
 
 .wp-stat-label {
-  margin-top: 0.35rem;
-  font-size: 0.875rem;
+  margin-top: 0.45rem;
+  font-size: 0.84rem;
   color: var(--vp-c-text-2);
-  line-height: 1.45;
+  line-height: 1.55;
 }
 
-.wp-driver-grid {
+/* Before vs After — border-collapsed architectural split (zero gradient wash) */
+.wp-compare-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--vp-c-divider);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: var(--wp-radius-sm);
+  overflow: hidden;
   margin-top: 1.25rem;
 }
 
-.wp-driver-card {
-  padding: 1.25rem;
-  border-radius: 12px;
-  border: 1px solid var(--vp-c-border);
-  background: var(--vp-c-bg-elv);
+@media (max-width: 767px) {
+  .wp-compare-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
-.wp-driver-card h3 {
+.wp-compare-card {
+  padding: 1.6rem 1.75rem;
+  background: var(--vp-c-bg);
+  border: none;
+  border-radius: 0;
+}
+
+.wp-compare-card-before {
+  background: var(--vp-c-bg-alt);
+}
+
+.wp-compare-card-after {
+  background: var(--vp-c-bg);
+  box-shadow: inset 0 2px 0 0 var(--vp-c-brand-1);
+}
+
+.wp-compare-badge {
+  display: inline-block;
+  font-family: var(--vp-font-family-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--vp-c-text-3);
+  margin-bottom: 0.65rem;
+  letter-spacing: 0.01em;
+}
+
+.wp-compare-card-after .wp-compare-badge {
+  color: var(--vp-c-brand-1);
+}
+
+.wp-compare-card h3 {
   font-family: var(--vp-font-family-display);
-  font-size: 1rem;
-  font-weight: 700;
-  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
   color: var(--vp-c-text-1);
+  margin: 0 0 1rem;
 }
 
-.wp-driver-card p {
+.wp-compare-list {
+  list-style: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  gap: 0.68rem;
+}
+
+.wp-compare-list li {
+  position: relative;
+  padding-left: 1.35rem;
   font-size: 0.875rem;
-  line-height: 1.55;
+  line-height: 1.6;
   color: var(--vp-c-text-2);
-  margin: 0 0 0.85rem;
 }
 
-.wp-pill-row {
+.wp-compare-list li::before {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: var(--vp-font-family-mono);
+  font-weight: 600;
+}
+
+.wp-compare-card-before .wp-compare-list li::before {
+  content: "−";
+  color: var(--vp-c-text-3);
+}
+
+.wp-compare-card-after .wp-compare-list li::before {
+  content: "+";
+  color: var(--vp-c-brand-1);
+}
+
+/* Closing CTA Banner — restrained flat architectural strip */
+.wp-cta-banner {
+  margin-top: 4rem;
+  margin-bottom: 2rem;
+  padding: 2rem 2.25rem;
+  border-radius: var(--wp-radius-sm);
+  border: 1px solid var(--vp-c-border);
+  background: var(--vp-c-bg-alt);
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
 }
 
-.wp-pill {
+.wp-cta-copy {
+  max-width: 36rem;
+}
+
+.wp-cta-copy h2 {
+  font-family: var(--vp-font-family-display);
+  font-size: 1.35rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--vp-c-text-1);
+  margin: 0 0 0.4rem;
+  border: none !important;
+  padding: 0 !important;
+}
+
+.wp-cta-copy p {
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--vp-c-text-2);
+  margin: 0;
+}
+
+.wp-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.wp-cta-btn {
   display: inline-flex;
   align-items: center;
-  padding: 0.18rem 0.55rem;
-  border-radius: 999px;
-  font-family: var(--vp-font-family-mono);
-  font-size: 0.75rem;
+  justify-content: center;
+  height: 38px;
+  padding: 0 1.15rem;
+  border-radius: var(--wp-radius-sm);
+  font-size: 0.875rem;
   font-weight: 500;
-  background: var(--vp-c-brand-soft);
-  color: var(--vp-c-brand-1);
-  border: 1px solid rgba(24, 96, 102, 0.16);
+  text-decoration: none !important;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
-.dark .wp-pill {
-  border-color: rgba(87, 178, 184, 0.24);
+.wp-cta-btn-brand {
+  background: var(--vp-button-brand-bg);
+  color: var(--vp-button-brand-text) !important;
+  border: 1px solid transparent;
 }
 
-/* Crisp tables in docs */
-.vp-doc table {
-  display: table;
-  width: 100%;
-  border-collapse: collapse;
+.wp-cta-btn-brand:hover {
+  background: var(--vp-button-brand-hover-bg);
 }
 
-.vp-doc th {
-  font-family: var(--vp-font-family-display);
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  background: var(--vp-c-bg-soft);
+.wp-cta-btn-alt {
+  background: var(--vp-button-alt-bg);
+  color: var(--vp-button-alt-text) !important;
+  border: 1px solid var(--vp-button-alt-border);
 }
 
-.vp-doc code {
-  font-size: 0.86em;
+.wp-cta-btn-alt:hover {
+  border-color: var(--vp-button-alt-hover-border);
+  color: var(--vp-button-alt-hover-text) !important;
+  background: var(--vp-button-alt-hover-bg);
+}
+
+/* Homepage embedded code group spacing */
+.wp-home-section .vp-code-group {
+  margin-top: 0;
 }

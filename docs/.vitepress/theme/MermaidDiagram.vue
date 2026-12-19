@@ -6,7 +6,8 @@ const props = defineProps<{
   encoded: string;
 }>();
 
-const { isDark } = useData();
+const { isDark, lang } = useData();
+const isZh = computed(() => lang.value.startsWith("zh"));
 const svg = ref("");
 const error = ref("");
 const renderId = `wp-mermaid-${Math.random().toString(36).slice(2, 10)}`;
@@ -43,54 +44,54 @@ async function renderDiagram() {
         ? {
             darkMode: true,
             fontSize: "13px",
-            background: "#141e20",
-            primaryColor: "#1b2c2f",
-            primaryTextColor: "#ecf6f7",
+            background: "#131717",
+            primaryColor: "#182121",
+            primaryTextColor: "#edf1f1",
             primaryBorderColor: "#57B2B8",
-            secondaryColor: "#162426",
-            secondaryTextColor: "#dcebec",
-            secondaryBorderColor: "#2d4c50",
-            tertiaryColor: "#0f1617",
-            tertiaryTextColor: "#cfe3e5",
-            tertiaryBorderColor: "#243b3f",
+            secondaryColor: "#141a1a",
+            secondaryTextColor: "#cfd8d8",
+            secondaryBorderColor: "#2c3a3b",
+            tertiaryColor: "#0f1212",
+            tertiaryTextColor: "#b8c4c4",
+            tertiaryBorderColor: "#253031",
             lineColor: "#57B2B8",
-            textColor: "#ecf6f7",
-            mainBkg: "#1b2c2f",
+            textColor: "#edf1f1",
+            mainBkg: "#182121",
             nodeBorder: "#57B2B8",
-            clusterBkg: "#111b1d",
-            clusterBorder: "#2b464a",
-            edgeLabelBackground: "#141e20",
-            actorBkg: "#1b2c2f",
+            clusterBkg: "#0f1313",
+            clusterBorder: "#263233",
+            edgeLabelBackground: "#131717",
+            actorBkg: "#182121",
             actorBorder: "#57B2B8",
-            actorTextColor: "#ecf6f7",
+            actorTextColor: "#edf1f1",
             signalColor: "#57B2B8",
-            signalTextColor: "#ecf6f7",
+            signalTextColor: "#edf1f1",
           }
         : {
             darkMode: false,
             fontSize: "13px",
             background: "#ffffff",
-            primaryColor: "#e8f4f5",
-            primaryTextColor: "#142325",
+            primaryColor: "#f2f8f8",
+            primaryTextColor: "#111616",
             primaryBorderColor: "#186066",
-            secondaryColor: "#f3f9f9",
-            secondaryTextColor: "#1c2f32",
-            secondaryBorderColor: "#9cc5c8",
-            tertiaryColor: "#f7fbfb",
-            tertiaryTextColor: "#253b3e",
-            tertiaryBorderColor: "#c5dfe1",
+            secondaryColor: "#f7f9f9",
+            secondaryTextColor: "#253031",
+            secondaryBorderColor: "#c5d2d3",
+            tertiaryColor: "#fafafa",
+            tertiaryTextColor: "#354243",
+            tertiaryBorderColor: "#d8e0e0",
             lineColor: "#186066",
-            textColor: "#142325",
-            mainBkg: "#e8f4f5",
+            textColor: "#111616",
+            mainBkg: "#f2f8f8",
             nodeBorder: "#186066",
-            clusterBkg: "#f7fbfb",
-            clusterBorder: "#b7d6d9",
+            clusterBkg: "#fafcfc",
+            clusterBorder: "#d2dddd",
             edgeLabelBackground: "#ffffff",
-            actorBkg: "#e8f4f5",
+            actorBkg: "#f2f8f8",
             actorBorder: "#186066",
-            actorTextColor: "#142325",
+            actorTextColor: "#111616",
             signalColor: "#186066",
-            signalTextColor: "#142325",
+            signalTextColor: "#111616",
           },
     });
 
@@ -117,7 +118,9 @@ watch(isDark, () => {
     <figure class="wp-mermaid-frame">
       <div v-if="svg" class="wp-mermaid-svg" v-html="svg" />
       <pre v-else-if="error" class="wp-mermaid-fallback">{{ source }}</pre>
-      <div v-else class="wp-mermaid-loading">Rendering architecture diagram...</div>
+      <div v-else class="wp-mermaid-loading">
+        {{ isZh ? "正在渲染架构图..." : "Rendering architecture diagram..." }}
+      </div>
     </figure>
   </ClientOnly>
 </template>
