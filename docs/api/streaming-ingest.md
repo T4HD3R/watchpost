@@ -1,3 +1,7 @@
+---
+description: "Push artifacts up to 2 GiB from CI/CD pipelines and scripts via POST /api/v1/rules/{id}/ingest with curl, GitHub Actions, GitLab CI, Python, and Go examples."
+---
+
 # HTTP Streaming Ingest
 
 `POST /api/v1/rules/{id}/ingest` lets CI/CD pipelines, cron scripts, and application backends stream artifacts straight into Watchpost's CAS Blob Vault without mounting shared folders.

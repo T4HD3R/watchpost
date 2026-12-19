@@ -1,4 +1,10 @@
+---
+description: "Configure Watchpost's 5 native IM drivers (Slack, Feishu/Lark, DingTalk, Discord, and Telegram) with unified Format Studio cards, HMAC signing, and streaming file uploads."
+---
+
 # Instant Messaging Channels
+
+<ChannelLogoStrip category="im" />
 
 Watchpost provides **five native Instant Messaging drivers** (`internal/channels/im/`): `slack`, `feishu`, `dingtalk`, `discord`, and `telegram`.
 

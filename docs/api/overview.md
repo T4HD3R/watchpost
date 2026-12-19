@@ -1,3 +1,7 @@
+---
+description: "Watchpost OpenAPI 3.1 authentication guide: session tokens, rule-scoped wpk_ API keys, RBAC roles, structured problem+json error codes, and Idempotency-Key replay safety."
+---
+
 # API Overview & Authentication
 
 Watchpost exposes a typed **OpenAPI 3.1** JSON API generated directly by `huma/v2`, alongside dedicated streaming endpoints for HTTP artifact ingest, signed downloads, health probes, and Prometheus metrics.

@@ -1,4 +1,10 @@
+---
+description: "Configure Watchpost's 5 streaming email drivers (SMTP, Resend, SendGrid, Mailgun, and HTTP Mail) with attachment streaming and automatic signed-link fallback."
+---
+
 # Email Channels
+
+<ChannelLogoStrip category="email" />
 
 Watchpost ships **five streaming email drivers** (`internal/channels/email/driver.go`): `smtp`, `resend`, `sendgrid`, `mailgun`, and `http_mail`.
 

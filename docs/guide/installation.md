@@ -1,3 +1,7 @@
+---
+description: "Production deployment guide for Watchpost: prebuilt static binaries, hardened GHCR Docker Compose, Linux systemd sandboxing, Caddy/Nginx streaming proxies, and building from source."
+---
+
 # Installation & Deployment
 
 Watchpost ships as a zero-CGO single binary for Linux, macOS, and Windows (`amd64` and `arm64`) and as a hardened, multi-architecture container image on GitHub Container Registry.

@@ -1,3 +1,7 @@
+---
+description: "Complete Watchpost REST API endpoint reference covering all 55 OpenAPI 3.1 paths (72 operations) plus raw streaming ingest, signed download, health probe, and Prometheus metrics routes."
+---
+
 # API Endpoint Reference
 
 Watchpost's JSON REST API is defined in code with **Huma v2** and compiled directly into an **OpenAPI 3.1.0** contract containing **55 paths / 72 operations**, complemented by dedicated raw streaming, download, probe, and metrics endpoints.

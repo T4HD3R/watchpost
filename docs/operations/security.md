@@ -1,3 +1,7 @@
+---
+description: "Watchpost defense-in-depth security model: PathSandbox filesystem isolation, dial-time SSRFPolicy, AES-256-GCM secret encryption, JWKS-verified OIDC, and production checklist."
+---
+
 # Security Model
 
 Watchpost handles sensitive filesystem paths, outbound credentials, and public download tokens. Its security model enforces defense-in-depth invariants across filesystem access, outbound networking, cryptography, identity, and production bootstrapping.
