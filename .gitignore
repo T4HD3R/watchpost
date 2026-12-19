@@ -34,6 +34,11 @@ internal/webui/dist/*
 !internal/webui/dist/.gitkeep
 *.tsbuildinfo
 
+# Documentation site (VitePress)
+docs/node_modules/
+docs/.vitepress/cache/
+docs/.vitepress/dist/
+
 # Editors & OS
 .DS_Store
 Thumbs.db

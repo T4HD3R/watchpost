@@ -1,0 +1,365 @@
+/* Watchpost Documentation Theme
+ * Aligned with web/src/styles/tokens.css:
+ *   Light primary: Deep Spruce Teal (#186066, hover #124c51, soft #e8f4f5)
+ *   Dark primary:  Luminous Spruce Teal (#57B2B8, hover #72c7cd, canvas #0f1617, surface #141e20)
+ * Display typography: Montserrat (bundled via @fontsource/montserrat)
+ */
+
+:root {
+  --vp-font-family-display:
+    "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --vp-font-family-base:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --vp-font-family-mono:
+    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Brand palette (Light) */
+  --vp-c-brand-1: #186066;
+  --vp-c-brand-2: #124c51;
+  --vp-c-brand-3: #0e3d42;
+  --vp-c-brand-soft: #e8f4f5;
+
+  /* Teal-tinted neutral surfaces (Light) */
+  --vp-c-bg: #f7fafb;
+  --vp-c-bg-alt: #eff5f6;
+  --vp-c-bg-elv: #ffffff;
+  --vp-c-bg-soft: #eef5f6;
+
+  --vp-c-border: #d7e5e6;
+  --vp-c-divider: #e1ecee;
+  --vp-c-gutter: #e1ecee;
+
+  --vp-c-text-1: #142325;
+  --vp-c-text-2: #3d5255;
+  --vp-c-text-3: #63797c;
+
+  /* Hero styling */
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: linear-gradient(125deg, #186066 0%, #27838a 60%, #57B2B8 100%);
+  --vp-home-hero-image-background-image: radial-gradient(
+    circle at 50% 50%,
+    rgba(24, 96, 102, 0.22) 0%,
+    rgba(87, 178, 184, 0.08) 45%,
+    transparent 70%
+  );
+  --vp-home-hero-image-filter: blur(44px);
+
+  /* Buttons */
+  --vp-button-brand-border: transparent;
+  --vp-button-brand-text: #ffffff;
+  --vp-button-brand-bg: #186066;
+  --vp-button-brand-hover-border: transparent;
+  --vp-button-brand-hover-text: #ffffff;
+  --vp-button-brand-hover-bg: #124c51;
+  --vp-button-brand-active-border: transparent;
+  --vp-button-brand-active-text: #ffffff;
+  --vp-button-brand-active-bg: #0e3d42;
+
+  --vp-button-alt-border: #cde0e2;
+  --vp-button-alt-text: #142325;
+  --vp-button-alt-bg: #ffffff;
+  --vp-button-alt-hover-border: #186066;
+  --vp-button-alt-hover-text: #186066;
+  --vp-button-alt-hover-bg: #e8f4f5;
+
+  /* Custom blocks */
+  --vp-custom-block-tip-border: rgba(24, 96, 102, 0.28);
+  --vp-custom-block-tip-text: #124c51;
+  --vp-custom-block-tip-bg: #e8f4f5;
+  --vp-custom-block-tip-code-bg: rgba(24, 96, 102, 0.1);
+}
+
+.dark {
+  /* Brand palette (Dark) */
+  --vp-c-brand-1: #57B2B8;
+  --vp-c-brand-2: #72c7cd;
+  --vp-c-brand-3: #8bd6db;
+  --vp-c-brand-soft: rgba(87, 178, 184, 0.15);
+
+  /* Spruce-tinted dark surfaces */
+  --vp-c-bg: #0f1617;
+  --vp-c-bg-alt: #0b1112;
+  --vp-c-bg-elv: #141e20;
+  --vp-c-bg-soft: #141e20;
+
+  --vp-c-border: #233437;
+  --vp-c-divider: #1d2c2f;
+  --vp-c-gutter: #182426;
+
+  --vp-c-text-1: #eef6f7;
+  --vp-c-text-2: #a9c1c4;
+  --vp-c-text-3: #769094;
+
+  --vp-home-hero-name-background: linear-gradient(125deg, #edf6f7 0%, #72c7cd 45%, #57B2B8 100%);
+  --vp-home-hero-image-background-image: radial-gradient(
+    circle at 50% 50%,
+    rgba(87, 178, 184, 0.26) 0%,
+    rgba(24, 96, 102, 0.12) 48%,
+    transparent 72%
+  );
+
+  --vp-button-brand-text: #0b1415;
+  --vp-button-brand-bg: #57B2B8;
+  --vp-button-brand-hover-text: #0b1415;
+  --vp-button-brand-hover-bg: #72c7cd;
+  --vp-button-brand-active-text: #0b1415;
+  --vp-button-brand-active-bg: #8bd6db;
+
+  --vp-button-alt-border: #2a4044;
+  --vp-button-alt-text: #e6f2f3;
+  --vp-button-alt-bg: #141e20;
+  --vp-button-alt-hover-border: #57B2B8;
+  --vp-button-alt-hover-text: #72c7cd;
+  --vp-button-alt-hover-bg: rgba(87, 178, 184, 0.12);
+
+  --vp-custom-block-tip-border: rgba(87, 178, 184, 0.35);
+  --vp-custom-block-tip-text: #a5dfe3;
+  --vp-custom-block-tip-bg: rgba(87, 178, 184, 0.12);
+  --vp-custom-block-tip-code-bg: rgba(87, 178, 184, 0.18);
+}
+
+/* Navbar lockup & Hero mark sizing */
+.VPNavBarTitle .logo {
+  height: 28px;
+  width: auto;
+}
+
+.VPHero .image-src {
+  width: 192px;
+  height: 192px;
+  max-width: 192px;
+  max-height: 192px;
+}
+
+/* Display typography */
+.VPHero .name,
+.VPHero .text,
+.vp-doc h1,
+.vp-doc h2,
+.vp-doc h3,
+.VPFeature .title {
+  font-family: var(--vp-font-family-display);
+  letter-spacing: -0.02em;
+}
+
+.VPHero .name {
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.VPHero .text {
+  font-weight: 700;
+}
+
+.vp-doc h1 {
+  font-weight: 700;
+}
+
+.vp-doc h2 {
+  font-weight: 700;
+  border-top-color: var(--vp-c-divider);
+}
+
+/* Cards and landing sections */
+.VPFeature {
+  border: 1px solid var(--vp-c-border);
+  background-color: var(--vp-c-bg-elv);
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.VPFeature:hover {
+  border-color: var(--vp-c-brand-1);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px -12px rgba(24, 96, 102, 0.22);
+}
+
+/* Mermaid diagram frame */
+.wp-mermaid-frame {
+  margin: 1.5rem 0;
+  padding: 1.25rem;
+  border-radius: 12px;
+  border: 1px solid var(--vp-c-border);
+  background: var(--vp-c-bg-elv);
+  overflow-x: auto;
+}
+
+.wp-mermaid-svg {
+  display: flex;
+  justify-content: center;
+}
+
+.wp-mermaid-svg svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.wp-mermaid-svg foreignObject,
+.wp-mermaid-svg .nodeLabel,
+.wp-mermaid-svg .edgeLabel,
+.wp-mermaid-svg .cluster-label,
+.wp-mermaid-svg p {
+  font-size: 13px !important;
+  line-height: 1.35 !important;
+  margin: 0 !important;
+}
+
+.wp-mermaid-loading {
+  padding: 1.5rem;
+  text-align: center;
+  color: var(--vp-c-text-3);
+  font-size: 0.875rem;
+}
+
+.wp-mermaid-fallback {
+  margin: 0;
+  font-size: 0.85rem;
+  overflow-x: auto;
+}
+
+/* Landing page custom showcase grids */
+.wp-home-section {
+  max-width: 1152px;
+  margin: 3.5rem auto 0;
+  padding: 0 24px;
+}
+
+@media (min-width: 640px) {
+  .wp-home-section {
+    padding: 0 48px;
+  }
+}
+
+@media (min-width: 960px) {
+  .wp-home-section {
+    padding: 0 64px;
+  }
+}
+
+.wp-section-eyebrow {
+  font-family: var(--vp-font-family-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--vp-c-brand-1);
+  margin-bottom: 0.5rem;
+}
+
+.wp-section-title {
+  font-family: var(--vp-font-family-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--vp-c-text-1);
+  margin: 0 0 0.75rem;
+  border: none !important;
+  padding: 0 !important;
+}
+
+.wp-section-lead {
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--vp-c-text-2);
+  max-width: 48rem;
+  margin: 0 0 1.5rem;
+}
+
+.wp-stats-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 1rem;
+  margin: 2rem 0 0;
+}
+
+.wp-stat-card {
+  padding: 1.15rem 1.25rem;
+  border-radius: 12px;
+  border: 1px solid var(--vp-c-border);
+  background: var(--vp-c-bg-elv);
+}
+
+.wp-stat-value {
+  font-family: var(--vp-font-family-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--vp-c-brand-1);
+  line-height: 1.2;
+}
+
+.wp-stat-label {
+  margin-top: 0.35rem;
+  font-size: 0.875rem;
+  color: var(--vp-c-text-2);
+  line-height: 1.45;
+}
+
+.wp-driver-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.wp-driver-card {
+  padding: 1.25rem;
+  border-radius: 12px;
+  border: 1px solid var(--vp-c-border);
+  background: var(--vp-c-bg-elv);
+}
+
+.wp-driver-card h3 {
+  font-family: var(--vp-font-family-display);
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+  color: var(--vp-c-text-1);
+}
+
+.wp-driver-card p {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--vp-c-text-2);
+  margin: 0 0 0.85rem;
+}
+
+.wp-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.wp-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  font-family: var(--vp-font-family-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  background: var(--vp-c-brand-soft);
+  color: var(--vp-c-brand-1);
+  border: 1px solid rgba(24, 96, 102, 0.16);
+}
+
+.dark .wp-pill {
+  border-color: rgba(87, 178, 184, 0.24);
+}
+
+/* Crisp tables in docs */
+.vp-doc table {
+  display: table;
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.vp-doc th {
+  font-family: var(--vp-font-family-display);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--vp-c-bg-soft);
+}
+
+.vp-doc code {
+  font-size: 0.86em;
+}
