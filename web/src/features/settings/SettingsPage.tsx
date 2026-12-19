@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { ChannelBrandIcon } from "@/components/watchpost/ChannelBrandIcon";
 import { FormField, LabeledSwitch } from "@/components/watchpost/FormControls";
 import { PageHeader } from "@/components/watchpost/PageHeader";
 import { QueryErrorPanel } from "@/components/watchpost/QueryErrorPanel";
@@ -295,8 +296,9 @@ export function SettingsPage() {
                 </dt>
                 <dd className="mt-1.5 flex flex-wrap gap-1.5">
                   {(meta?.drivers ?? []).map((drv) => (
-                    <Badge key={drv} variant="secondary">
-                      {t(`drivers.${drv}`, { defaultValue: drv })}
+                    <Badge key={drv} variant="secondary" className="gap-1.5">
+                      <ChannelBrandIcon driver={drv} size="xs" />
+                      <span>{t(`drivers.${drv}`, { defaultValue: drv })}</span>
                     </Badge>
                   ))}
                 </dd>

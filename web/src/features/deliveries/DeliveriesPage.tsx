@@ -21,6 +21,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { ChannelBrandIcon } from "@/components/watchpost/ChannelBrandIcon";
 import { EmptyPanel, TableSkeleton } from "@/components/watchpost/EmptyPanel";
 import { OptionSelect } from "@/components/watchpost/FormControls";
 import { PageHeader } from "@/components/watchpost/PageHeader";
@@ -334,9 +335,12 @@ export function DeliveriesPage() {
                   </TableCell>
                   <TableCell className="whitespace-normal">
                     <p className="font-medium text-foreground">{dlv.plan?.rule_name || "—"}</p>
-                    <p className="mt-0.5 text-xs text-muted-foreground">
-                      {dlv.channel_name} ·{" "}
-                      {t(`drivers.${dlv.channel_driver}`, { defaultValue: dlv.channel_driver })}
+                    <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <ChannelBrandIcon driver={dlv.channel_driver} size="xs" />
+                      <span>
+                        {dlv.channel_name} ·{" "}
+                        {t(`drivers.${dlv.channel_driver}`, { defaultValue: dlv.channel_driver })}
+                      </span>
                     </p>
                   </TableCell>
                   <TableCell className="whitespace-normal">

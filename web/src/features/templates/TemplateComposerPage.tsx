@@ -36,6 +36,7 @@ import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
+import { ChannelBrandIcon } from "@/components/watchpost/ChannelBrandIcon";
 import { CopyButton } from "@/components/watchpost/CopyButton";
 import { EmptyPanel } from "@/components/watchpost/EmptyPanel";
 import { FormField, OptionSelect } from "@/components/watchpost/FormControls";
@@ -926,7 +927,11 @@ function TemplateComposerWorkspace({ isNew, initialTemplate }: WorkspaceProps) {
     undeclaredVariables.length > 0 ? (
       <Alert variant="warning">
         <AlertTriangle aria-hidden="true" />
-        <AlertTitle>{t("templates.variables.undeclaredTitle")}</AlertTitle>
+        <AlertTitle>
+          {undeclaredVariables.length === 1
+            ? t("templates.warnings.undeclaredTitle", { count: 1 })
+            : t("templates.warnings.undeclaredTitlePlural", { count: undeclaredVariables.length })}
+        </AlertTitle>
         <AlertDescription className="flex flex-col gap-2">
           <div className="flex flex-wrap gap-1.5">
             {undeclaredVariables.map((v) => (
@@ -946,7 +951,7 @@ function TemplateComposerWorkspace({ isNew, initialTemplate }: WorkspaceProps) {
               className="w-fit"
               onClick={() => handleAddMissingVars(undeclaredVariables)}
             >
-              {t("templates.variables.addMissingVars")}
+              {t("templates.warnings.addMissingVars")}
             </Button>
           ) : null}
         </AlertDescription>
@@ -1263,6 +1268,7 @@ function TemplateComposerWorkspace({ isNew, initialTemplate }: WorkspaceProps) {
                   options={IM_DRIVERS.map((drv) => ({
                     value: drv,
                     label: t(`drivers.${drv}`, { defaultValue: drv }),
+                    icon: <ChannelBrandIcon driver={drv} size="xs" />,
                   }))}
                 />
 
