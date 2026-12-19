@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Watchpost app icon</title>
+  <rect width="256" height="256" rx="56" fill="#186066"/>
+  <g fill="#FFFFFF" transform="translate(38.4,38.4) scale(0.7)">
+    <path d="M20 64 L64 20 L200 20 L160 60 L84 60 L60 84 L60 160 L20 200 Z"/>
+    <path d="M236 192 L192 236 L56 236 L96 196 L172 196 L196 172 L196 96 L236 56 Z"/>
+    <path d="M128 84 L172 128 L128 172 L84 128 Z"/>
+  </g>
+</svg>

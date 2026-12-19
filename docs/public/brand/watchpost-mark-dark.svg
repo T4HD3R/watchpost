@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Watchpost symbol (dark surface)</title>
+  <path fill="#57B2B8" d="M24 68 L68 24 L210 24 L174 60 L84 60 L60 84 L60 174 L24 210 Z"/>
+  <path fill="#57B2B8" d="M232 188 L188 232 L46 232 L82 196 L172 196 L196 172 L196 82 L232 46 Z"/>
+  <path fill="#57B2B8" d="M128 82 L174 128 L128 174 L82 128 Z"/>
+</svg>

@@ -102,20 +102,17 @@ const NAV_GROUPS: NavGroup[] = [
 export function BrandMark({ className }: { className?: string }) {
   return (
     <svg
-      viewBox="0 0 32 32"
+      viewBox="0 0 256 256"
       fill="none"
       aria-hidden="true"
       className={cn("size-7 shrink-0", className)}
     >
-      <rect width="32" height="32" rx="7" fill="var(--primary)" />
-      <path
-        d="M7 10.5L11.2 21.5L16 12.5L20.8 21.5L25 10.5"
-        stroke="var(--primary-foreground)"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="16" cy="7.2" r="2" fill="var(--primary-foreground)" opacity="0.85" />
+      <rect width="256" height="256" rx="56" fill="var(--primary)" />
+      <g fill="var(--primary-foreground)" transform="translate(38.4,38.4) scale(0.7)">
+        <path d="M20 64 L64 20 L200 20 L160 60 L84 60 L60 84 L60 160 L20 200 Z" />
+        <path d="M236 192 L192 236 L56 236 L96 196 L172 196 L196 172 L196 96 L236 56 Z" />
+        <path d="M128 84 L172 128 L128 172 L84 128 Z" />
+      </g>
     </svg>
   );
 }

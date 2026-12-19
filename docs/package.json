@@ -1,0 +1,18 @@
+{
+  "name": "watchpost-docs",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vitepress dev",
+    "build": "vitepress build",
+    "preview": "vitepress preview",
+    "openapi:sync": "node scripts/sync-openapi.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/jetbrains-mono": "^5.2.5",
+    "@fontsource/montserrat": "^5.2.5",
+    "mermaid": "^11.4.1",
+    "vitepress": "^1.6.3"
+  }
+}

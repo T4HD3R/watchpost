@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Documentation & Guides
+    url: https://t4hd3r.github.io/watchpost/
+    about: Browse installation guides, channel setup, API reference, and troubleshooting runbooks.
   - name: Security Vulnerability Report
     url: https://github.com/T4HD3R/watchpost/security/advisories/new
     about: Report security vulnerabilities privately instead of opening a public issue.
