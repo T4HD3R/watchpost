@@ -29,7 +29,7 @@ RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath \
     -ldflags="-s -w -X github.com/T4HD3R/watchpost/internal/app.Version=${VERSION}" \
     -o /out/watchpost ./cmd/watchpost
 
-FROM alpine:3.24
+FROM alpine:3.25
 
 RUN apk add --no-cache ca-certificates tzdata \
     && addgroup -g 10001 -S watchpost \
