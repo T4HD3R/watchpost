@@ -8,6 +8,7 @@ import (
 
 // Stable error codes shared between backend API responses and frontend i18n bundles.
 const (
+	ErrCodeTransferBusy          = "ERR_TRANSFER_BUSY"
 	ErrCodeValidation            = "ERR_VALIDATION"
 	ErrCodeNotFound              = "ERR_NOT_FOUND"
 	ErrCodeConflict              = "ERR_CONFLICT"

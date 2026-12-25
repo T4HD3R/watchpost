@@ -16,7 +16,9 @@ import (
 
 // Metrics owns an isolated Prometheus registry and Watchpost's custom delivery & queue metrics.
 type Metrics struct {
-	Registry *prometheus.Registry
+	Registry          *prometheus.Registry
+	activeTransfers   prometheus.Gauge
+	rejectedTransfers prometheus.Counter
 
 	deliveriesEnqueued  *prometheus.CounterVec
 	deliveriesCompleted *prometheus.CounterVec
@@ -36,7 +38,9 @@ func New(st *store.Store) *Metrics {
 	)
 
 	m := &Metrics{
-		Registry: reg,
+		Registry:          reg,
+		activeTransfers:   prometheus.NewGauge(prometheus.GaugeOpts{Name: "watchpost_transfers_active", Help: "Number of admitted raw HTTP transfers."}),
+		rejectedTransfers: prometheus.NewCounter(prometheus.CounterOpts{Name: "watchpost_transfers_rejected_total", Help: "Transfers rejected because all slots are busy."}),
 		deliveriesEnqueued: prometheus.NewCounterVec(prometheus.CounterOpts{
 			Namespace: "watchpost",
 			Name:      "deliveries_enqueued_total",
@@ -71,7 +75,7 @@ func New(st *store.Store) *Metrics {
 	}
 
 	reg.MustRegister(
-		m.deliveriesEnqueued,
+		m.activeTransfers, m.rejectedTransfers, m.deliveriesEnqueued,
 		m.deliveriesCompleted,
 		m.deliveryDuration,
 		m.deliveryAttempts,
@@ -190,4 +194,20 @@ func (c *queueStatsCollector) Collect(ch chan<- prometheus.Metric) {
 	ch <- prometheus.MustNewConstMetric(c.depthDesc, prometheus.GaugeValue, float64(st.Running), "running")
 	ch <- prometheus.MustNewConstMetric(c.depthDesc, prometheus.GaugeValue, float64(st.Failed), "failed")
 	ch <- prometheus.MustNewConstMetric(c.backlogDesc, prometheus.GaugeValue, st.BacklogSec)
+}
+
+func (m *Metrics) EnterTransfer() {
+	if m != nil {
+		m.activeTransfers.Inc()
+	}
+}
+func (m *Metrics) LeaveTransfer() {
+	if m != nil {
+		m.activeTransfers.Dec()
+	}
+}
+func (m *Metrics) RejectTransfer() {
+	if m != nil {
+		m.rejectedTransfers.Inc()
+	}
 }

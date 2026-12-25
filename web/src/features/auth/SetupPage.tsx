@@ -189,10 +189,16 @@ export function SetupPage() {
             </FormField>
 
             {setupTokenRequired ? (
-              <FormField id="setup-token" label={t("errors.fields.setup_token")} required>
+              <FormField
+                id="setup-token"
+                label={t("errors.fields.setup_token")}
+                hint={t("auth.setupTokenHelp")}
+                required
+              >
                 <Input
                   id="setup-token"
                   name="setup_token"
+                  aria-describedby="setup-token-hint"
                   autoComplete="one-time-code"
                   className="font-mono"
                   placeholder="wpb_..."

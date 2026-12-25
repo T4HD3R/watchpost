@@ -72,7 +72,8 @@
     "noResults": "No results found",
     "noMatchingResults": "No matching results",
     "advancedOptions": "More options",
-    "readOnlyNotice": "You have read-only access to this workspace."
+    "readOnlyNotice": "You have read-only access to this workspace.",
+    "copyManually": "Select the text and copy it manually."
   },
   "profile": {
     "accountMenu": "Account menu",
@@ -176,7 +177,8 @@
     "oidcCompletingDesc": "Verifying your account and starting your session.",
     "oidcFailed": "Single sign-on didn't finish. Please return to sign in and try again.",
     "backToLogin": "Back to sign in",
-    "anonymousSession": "Open access"
+    "anonymousSession": "Open access",
+    "setupTokenHelp": "On the server, read .setup.token in the configured data directory. Do not share it."
   },
   "dashboard": {
     "title": "Dashboard",
@@ -1101,7 +1103,8 @@
       "email": "Email",
       "setup_token": "Setup token",
       "scopes": "Permissions"
-    }
+    },
+    "ERR_TRANSFER_BUSY": "Transfer slots are busy. Wait for the indicated retry delay."
   },
   "timezones": {
     "label": "Timezone",

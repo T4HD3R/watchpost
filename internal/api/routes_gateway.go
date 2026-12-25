@@ -26,6 +26,7 @@ import (
 	"github.com/T4HD3R/watchpost/internal/auth"
 	"github.com/T4HD3R/watchpost/internal/blob"
 	"github.com/T4HD3R/watchpost/internal/domain"
+	"github.com/T4HD3R/watchpost/internal/metrics"
 	"github.com/T4HD3R/watchpost/internal/queue"
 	"github.com/T4HD3R/watchpost/internal/security"
 	"github.com/T4HD3R/watchpost/internal/watcher"
@@ -33,7 +34,7 @@ import (
 
 func (s *Server) registerGatewayRoutes() {
 	// 1. Public Signed Downloads (GET / HEAD /d/{token}) — Range streaming, O(1) RAM, strict security headers.
-	admit := transferGate(s.deps.Config.TransferConcurrency)
+	admit := transferGate(s.deps.Config.TransferConcurrency, s.deps.Metrics)
 	s.router.Get("/d/{token}", admit(s.handleSignedDownload))
 	s.router.Head("/d/{token}", s.handleSignedDownload)
 	s.router.Get("/share/{token}", s.handleSharePage)
@@ -1130,7 +1131,7 @@ func matchesGlobLists(relPath string, includes, excludes []string) bool {
 var _ = auth.Principal{}
 
 // Reject excess transfers promptly without queuing goroutines or buffering files.
-func transferGate(limit int) func(http.HandlerFunc) http.HandlerFunc {
+func transferGate(limit int, m *metrics.Metrics) func(http.HandlerFunc) http.HandlerFunc {
 	if limit < 1 {
 		limit = 32
 	}
@@ -1139,11 +1140,13 @@ func transferGate(limit int) func(http.HandlerFunc) http.HandlerFunc {
 		return func(w http.ResponseWriter, r *http.Request) {
 			select {
 			case slots <- struct{}{}:
-				defer func() { <-slots }()
+				m.EnterTransfer()
+				defer func() { m.LeaveTransfer(); <-slots }()
 				next(w, r)
 			default:
+				m.RejectTransfer()
 				w.Header().Set("Retry-After", "2")
-				writeAPIErrorHTTP(w, domain.NewError("ERR_TRANSFER_BUSY", http.StatusTooManyRequests, "transfer capacity exhausted; retry after the indicated delay"))
+				writeAPIErrorHTTP(w, domain.NewError(domain.ErrCodeTransferBusy, http.StatusTooManyRequests, "transfer capacity exhausted; retry after the indicated delay"))
 			}
 		}
 	}

@@ -72,7 +72,8 @@
     "noResults": "暂无结果",
     "noMatchingResults": "没有匹配的结果",
     "advancedOptions": "更多选项",
-    "readOnlyNotice": "你当前只有只读权限，无法修改配置。"
+    "readOnlyNotice": "你当前只有只读权限，无法修改配置。",
+    "copyManually": "请选择文本后手动复制。"
   },
   "profile": {
     "accountMenu": "账号菜单",
@@ -176,7 +177,8 @@
     "oidcCompletingDesc": "正在验证账号信息并进入工作区。",
     "oidcFailed": "单点登录没有完成，请返回登录页重试。",
     "backToLogin": "返回登录",
-    "anonymousSession": "开放访问"
+    "anonymousSession": "开放访问",
+    "setupTokenHelp": "在服务器配置的数据目录中读取 .setup.token；不要公开分享此令牌。"
   },
   "dashboard": {
     "title": "仪表盘",
@@ -1101,7 +1103,8 @@
       "email": "邮箱",
       "setup_token": "初始化令牌",
       "scopes": "权限范围"
-    }
+    },
+    "ERR_TRANSFER_BUSY": "传输名额已满，请按服务器建议的等待时间重试。"
   },
   "timezones": {
     "label": "时区",
