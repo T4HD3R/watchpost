@@ -1,0 +1,26 @@
+[Unit]
+Description=Watchpost artifact delivery gateway
+After=network.target
+
+[Service]
+DynamicUser=yes
+StateDirectory=watchpost
+WorkingDirectory=/var/lib/watchpost
+Environment=WATCHPOST_ENVIRONMENT=production
+Environment=WATCHPOST_DATA_DIR=/var/lib/watchpost/data
+Environment=WATCHPOST_WATCH_ROOTS=/var/lib/watchpost/inbox
+Environment=WATCHPOST_HTTP_ADDR=127.0.0.1:8080
+EnvironmentFile=-/etc/watchpost/environment
+ExecStartPre=/usr/local/bin/watchpost config validate --json
+ExecStart=/usr/local/bin/watchpost serve
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+TimeoutStopSec=30
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

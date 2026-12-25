@@ -2,9 +2,11 @@
 description: "Launch Watchpost in 60 seconds using a single binary or Docker Compose, configure your first watch folder and channel, and verify end-to-end file delivery."
 ---
 
-# 60-Second Quickstart
+# Start locally in 30 seconds {#_60-second-quickstart}
 
-This guide takes you from zero to your first verified artifact delivery in under a minute.
+With the binary installed, start in 30 seconds. A verified delivery also requires a configured destination.
+
+Run `watchpost serve`, open http://127.0.0.1:8080, then run `watchpost status --json` in a second terminal. [systemd, Docker and TLS proxy](../operations/deployment).
 
 ## Step 1: Start Watchpost
 
@@ -37,7 +39,7 @@ docker compose exec watchpost cat /data/.setup.token
 ```bash [Docker (Prebuilt GHCR Image)]
 mkdir -p ./watch
 docker run -d --name watchpost \
-  -p 8080:8080 \
+  -p 127.0.0.1:8080:8080 \
   -v watchpost_data:/data \
   -v "$(pwd)/watch:/watch:ro" \
   -e WATCHPOST_ENVIRONMENT=production \

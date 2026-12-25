@@ -47,6 +47,14 @@
 
 ---
 
+## Operator entry points (develop)
+
+**Local:** with the matching binary installed, run `watchpost serve`, open http://127.0.0.1:8080 and run `watchpost status --json` in another terminal.
+
+**Give an agent:** “Read the [Watchpost operations skill](skills/watchpost-ops/SKILL.md) for this revision, start the selected host on loopback, verify readiness and one controlled delivery, preview changes and report without secrets.”
+
+[Production deployment](docs/operations/deployment.md) · [Offline recovery](docs/operations/recovery.md) · [MCP client profiles](integrations/mcp)
+
 ## Why Watchpost?
 
 Almost every engineering and ops team ends up nursing brittle file-shipping glue—a cron job calling `mailx`, an `inotifywait` shell loop, or a CI step piping builds to `curl`—until the day a report goes out half-written, a 400 MB archive OOM-kills the container, a restart duplicates 50 alerts, or a 30 MB PDF bounces off SMTP.
@@ -57,7 +65,7 @@ Almost every engineering and ops team ends up nursing brittle file-shipping glue
 | :--- | :--- | :--- | :--- |
 | **Deployment footprint** | Scattered scripts & crontabs | Redis + Postgres + Workers + UI | **1 binary, 0 external deps** |
 | **Half-written & stale files** | Silent corruption or yesterday's report | DIY custom logic | **Write-settle wait, required-file & freshness guards** |
-| **Large files (> 25 MB)** | OOM crash or SMTP hard bounce | Manual S3 presign plumbing | **Steady < 16 MiB RAM streaming + automatic S3 or built-in download links** |
+| **Large files (> 25 MB)** | OOM crash or SMTP hard bounce | Manual S3 presign plumbing | **Bounded streaming + automatic S3 or built-in download links** |
 | **Retries after cleanup** | Source deleted/rotated mid-retry | Complex external staging | **Immutable snapshot locked on enqueue** |
 | **Security & audit** | Plaintext keys in shell scripts | High ops hardening cost | **Folder sandbox, SSRF guard, encrypted secrets, full audit log** |
 
@@ -211,7 +219,7 @@ Precedence: **CLI flags > `WATCHPOST_*` environment variables > Optional YAML (`
 | `WATCHPOST_MAX_INGEST_BYTES` | `2 GiB` | Max streaming upload size for HTTP ingest. |
 | `WATCHPOST_SIGNED_DOWNLOAD_TTL` | `168h` | Default lifetime of built-in download links. |
 
-See all **44 configuration options** and an annotated `watchpost.yaml` in the [Configuration Reference](https://t4hd3r.github.io/watchpost/operations/configuration).
+See all **server configuration options** and an annotated `watchpost.yaml` in the [Configuration Reference](https://t4hd3r.github.io/watchpost/operations/configuration).
 
 ---
 

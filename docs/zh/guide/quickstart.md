@@ -2,9 +2,11 @@
 description: "一分钟内从零启动 Watchpost，完成管理员初始化、目录监听、渠道连通测试与首次文件自动投递。"
 ---
 
-# 60 秒快速上手 {#_60-second-quickstart}
+# 30 秒启动本地服务 {#_60-second-quickstart}
 
 本指南带你在一分钟内跑通 Watchpost 的首次端到端文件投递。
+
+已有二进制时，只需 `watchpost serve`，打开 http://127.0.0.1:8080 ；另开终端执行 `watchpost status --json`。完成首次投递另需配置目的地。[systemd、Docker 与 TLS 反代](../operations/deployment)。
 
 ## 第一步：启动 Watchpost {#step-1-start-watchpost}
 
@@ -37,7 +39,7 @@ docker compose exec watchpost cat /data/.setup.token
 ```bash [Docker（官方 GHCR 预构建镜像）]
 mkdir -p ./watch
 docker run -d --name watchpost \
-  -p 8080:8080 \
+  -p 127.0.0.1:8080:8080 \
   -v watchpost_data:/data \
   -v "$(pwd)/watch:/watch:ro" \
   -e WATCHPOST_ENVIRONMENT=production \

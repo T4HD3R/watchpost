@@ -27,7 +27,7 @@ Starts the complete Watchpost runtime in one process: HTTP API + embedded React 
 
 | Flag | Overrides Env Var | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `--addr` | `WATCHPOST_HTTP_ADDR` | `0.0.0.0:8080` | HTTP listen address (`host:port`). |
+| `--addr` | `WATCHPOST_HTTP_ADDR` | `127.0.0.1:8080` | HTTP listen address (`host:port`). |
 | `--data-dir` | `WATCHPOST_DATA_DIR` | `./data` | Data directory for `watchpost.sqlite3`, CAS `blobs/`, `.master.key`, and `.setup.token`. |
 | `--watch-root` | `WATCHPOST_WATCH_ROOTS` | `./watch` | Comma-separated allowed watch roots (or `*` to allow all directories except `DataDir`). |
 
@@ -111,3 +111,22 @@ Prints the build version injected via `-ldflags="-X github.com/T4HD3R/watchpost/
 $ watchpost version
 watchpost 1.0.0
 ```
+
+## Automation commands
+
+```sh
+watchpost version --json
+watchpost config validate --json
+watchpost doctor --json
+watchpost status --url http://127.0.0.1:8080 --json
+watchpost serve --dry-run --json
+watchpost check --dry-run --json
+watchpost backup --from "$DATA" --to "$BUNDLE" --dry-run --json
+watchpost restore --from "$BUNDLE" --to "$NEW" --dry-run --json
+watchpost share --delivery "$ID" --index 0 --ttl-seconds 900 --dry-run --json
+watchpost mcp --url http://127.0.0.1:8080
+```
+
+New operations commands exit 0 on success, 1 on execution failure, 2 for usage/configuration, or 3 for a failed status probe. Backup, restore and share default to preview; pass `--apply` to execute. Prefer `user create --password-stdin` over exposing a password in process arguments.
+
+[Safe automation](../operations/agent) · [Offline recovery](../operations/recovery)

@@ -122,3 +122,7 @@ cp -p /var/lib/watchpost/data/.master.key /backups/watchpost.master.key
 ### Portable Configuration Export / Import
 
 To migrate rules, channels, templates, and watch sources across environments without moving raw SQLite files, use `GET /api/v1/settings/export` and `POST /api/v1/settings/import` (supports `dry_run: true` and name-based remapping; secrets are redacted on export and must be supplied in the target environment).
+
+## Streaming pressure
+
+`watchpost_transfers_active` counts occupied raw-transfer slots. `watchpost_transfers_rejected_total` counts requests shed at saturation. Honor Retry-After on 429; inspect disk and egress before raising concurrency.

@@ -1,10 +1,10 @@
 ---
-description: "Complete Watchpost REST API endpoint reference covering all 55 OpenAPI 3.1 paths (72 operations) plus raw streaming ingest, signed download, health probe, and Prometheus metrics routes."
+description: "Complete Watchpost REST API endpoint reference covering all 56 OpenAPI 3.1 paths (73 operations) plus raw streaming ingest, signed download, health probe, and Prometheus metrics routes."
 ---
 
 # API Endpoint Reference
 
-Watchpost's JSON REST API is defined in code with **Huma v2** and compiled directly into an **OpenAPI 3.1.0** contract containing **55 paths / 72 operations**, complemented by dedicated raw streaming, download, probe, and metrics endpoints.
+Watchpost's JSON REST API is defined in code with **Huma v2** and compiled directly into an **OpenAPI 3.1.0** contract containing **56 paths / 73 operations**, complemented by dedicated raw streaming, download, probe, and metrics endpoints.
 
 ::: tip Interactive & Machine-Readable Schemas
 - **Download OpenAPI 3.1 JSON**: <a href="../openapi.json" target="_blank" rel="noreferrer">`openapi.json`</a> (synced directly from `go run ./cmd/watchpost openapi`)
@@ -28,7 +28,7 @@ These routes are registered directly on the Chi router (`internal/api/server.go`
 
 ---
 
-## OpenAPI 3.1 Endpoints (55 Paths · 72 Operations)
+## OpenAPI 3.1 Endpoints (56 Paths · 72 Operations)
 
 ### Auth & API Keys (12 Operations)
 
@@ -141,3 +141,7 @@ These routes are registered directly on the Chi router (`internal/api/server.go`
 | `GET` | `/api/v1/stats/queue` | `viewer` | `queue-stats` | Live queue depth by state (`staged`, `pending`, `retrying`, `running`, `failed`) and backlog age. |
 | `GET` | `/api/v1/stats/analytics` | `viewer` | `analytics-stats` | Time-series delivery, attempt latency, driver, and event analytics (`?window=24h\|7d`). |
 | `GET` | `/api/v1/audit-logs` | `admin` | `audit-logs-list` | List administrative and automated audit logs (`?entity_type=`, `?q=`, `?limit=`, `?offset=`). |
+
+## Recipient delivery
+
+Authenticated operators can call `POST /api/v1/deliveries/{id}/attachments/{index}/share` to preview (default), or pass `{"apply":true,"ttl_seconds":900}` to issue a link for a retained artifact. Rule-limited keys must match the delivery; ingest-only keys cannot issue links. Viewing `GET /share/{token}` does not count as downloading; the file streams through `GET /d/{token}`.

@@ -83,3 +83,7 @@ Authenticated operators inspecting historical deliveries in the Web Console can 
 1. `POST /api/v1/deliveries/{id}/attachments/{index}/ticket` issues a **60-second** HMAC-SHA256 signed ticket scoped strictly to `(delivery_id, attachment_index, exp)`.
 2. The browser navigates directly to `GET /api/v1/deliveries/{id}/attachments/{index}/download?ticket=...`, streaming the file natively without placing long-lived session tokens in URLs or buffering bytes in JavaScript memory.
 3. API clients can also call the download endpoint directly with an `Authorization: Bearer ...` header.
+
+## Recipient page
+
+In a delivery, select a retained attachment. Preview its filename and expiry before issuing a link. The recipient page shows file size, SHA-256 and absolute UTC expiration; the raw download continues to support HTTP Range. Treat the entire URL as a bearer credential, not a public ticket reference.

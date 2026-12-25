@@ -122,3 +122,7 @@ cp -p /var/lib/watchpost/data/.master.key /backups/watchpost.master.key
 ### 跨环境可移植配置导入 / 导出 {#portable-configuration-export-import}
 
 若只需迁移规则、渠道、模板与监听源而无需迁移原始数据库文件，使用 `GET /api/v1/settings/export` 与 `POST /api/v1/settings/import`（支持 `dry_run: true` 预演及按名称自动映射；导出时密钥自动脱敏，导入后在目标环境补填即可）。
+
+## 流式传输压力
+
+`watchpost_transfers_active` 记录当前占用的流式传输名额；`watchpost_transfers_rejected_total` 记录因饱和被拒绝的次数。429 时遵守 Retry-After，排查慢存储和出站带宽后再调高并发。

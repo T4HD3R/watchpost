@@ -47,6 +47,14 @@
 
 ---
 
+## 运维入口（develop）
+
+**本机：** 安装匹配版本二进制后运行 `watchpost serve`，打开 http://127.0.0.1:8080；另开终端执行 `watchpost status --json`。
+
+**发给 AI：**「读取同版本的 [Watchpost 运维 Skill](skills/watchpost-ops/SKILL.md)，在指定主机回环地址启动，验证就绪和一次测试投递；变更先预演，汇报中不要包含密钥。」
+
+[生产部署](docs/zh/operations/deployment.md) · [备份恢复](docs/zh/operations/recovery.md) · [MCP 客户端配置](integrations/mcp)
+
 ## 为什么选择 Watchpost？
 
 几乎每个研发与运维团队都维护过一批脆弱的文件分发脚本——用 Cron 调 `mailx` 发日报、写 `inotifywait` 循环监听导出目录、或在 CI 里手写 `curl` 上传构建包——直到某一天，文件写到一半就被发出去、400 MB 归档把容器跑出 OOM、服务重启刷屏 50 条重复告警，或者 30 MB PDF 直接被邮箱退信。
@@ -57,7 +65,7 @@
 | :--- | :--- | :--- | :--- |
 | **部署与维护** | 散落各处的脚本与 Crontab | Redis + Postgres + Worker + UI | **单二进制文件，零外部依赖** |
 | **半成品与过期旧文件** | 静默发错或把昨天报表当今天发 | 需自行补齐防抖与校验逻辑 | **落盘防抖、缺文件强报错、时效门禁** |
-| **大文件（> 25 MB）** | 内存飙升 OOM 或邮箱直接退信 | 手写对象存储上传与签名胶水 | **恒定 < 16 MiB 低内存直传 + 自动 S3 / 内置下载链接** |
+| **大文件（> 25 MB）** | 内存飙升 OOM 或邮箱直接退信 | 手写对象存储上传与签名胶水 | **流式传输 + 自动 S3 / 内置下载链接** |
 | **源文件清理后的重试** | 源目录轮转或删除导致重试失败 | 依赖额外中转存储 | **入队即锁定不可变文件副本** |
 | **安全与审计** | 密钥明文写在脚本与环境变量里 | 运维加固成本高 | **目录沙箱、防内网穿透、凭据加密、完整审计记录** |
 
@@ -211,7 +219,7 @@ curl -fsS -X POST "https://watchpost.example.com/api/v1/rules/<rule_id>/ingest" 
 | `WATCHPOST_MAX_INGEST_BYTES` | `2 GiB` | HTTP 流式推送单次大小上限。 |
 | `WATCHPOST_SIGNED_DOWNLOAD_TTL` | `168h` | 内置签名下载链接默认有效期。 |
 
-查看全部 **44 项配置项**与带注释的 `watchpost.yaml` 示例，请参阅 [配置项全参考](https://t4hd3r.github.io/watchpost/zh/operations/configuration)。
+查看全部 **服务端配置项**与带注释的 `watchpost.yaml` 示例，请参阅 [配置项全参考](https://t4hd3r.github.io/watchpost/zh/operations/configuration)。
 
 ---
 

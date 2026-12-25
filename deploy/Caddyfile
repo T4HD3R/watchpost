@@ -1,0 +1,4 @@
+# Set WATCHPOST_SITE to the public hostname before running Caddy.
+{$WATCHPOST_SITE} {
+    reverse_proxy 127.0.0.1:8080
+}

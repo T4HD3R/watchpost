@@ -1,5 +1,5 @@
 ---
-description: "Complete Watchpost configuration reference covering all 44 environment variables, precedence rules, startup validation, and an annotated production watchpost.yaml."
+description: "Complete Watchpost configuration reference covering all server environment variables, precedence rules, startup validation, and an annotated production watchpost.yaml."
 ---
 
 # Configuration Reference
@@ -40,7 +40,8 @@ Watchpost fails fast on invalid startup configuration (`Config.Validate()`):
 | `WATCHPOST_ENVIRONMENT` | `environment` | `development` | Runtime mode: `development` or `production`. |
 | `WATCHPOST_DATA_DIR` | `data_dir` | `./data` | Directory for `watchpost.sqlite3`, CAS `blobs/`, `.master.key`, and `.setup.token`. |
 | `WATCHPOST_WATCH_ROOTS` | `watch_roots` | `./watch` | Comma-separated allowed watch roots (or `*` to allow all directories except `DataDir`). |
-| `WATCHPOST_HTTP_ADDR` | `http_addr` | `0.0.0.0:8080` | HTTP listen address (`host:port`). |
+| `WATCHPOST_TRANSFER_CONCURRENCY` | `transfer_concurrency` | `32` | Concurrent raw transfer slots (1–65536); saturation returns 429 and Retry-After. |
+| `WATCHPOST_HTTP_ADDR` | `http_addr` | `127.0.0.1:8080` | HTTP listen address (`host:port`). |
 | `WATCHPOST_WEB_ORIGIN` | `web_origin` | *(empty)* | External public origin (e.g. `https://watchpost.example.com`) for `/d/{token}` links, delivery detail links, and OIDC redirect validation. |
 | `WATCHPOST_CORS_ORIGINS` | `cors_origins` | `http://localhost:5173` | Comma-separated allowed CORS origins (or `*`). |
 | `WATCHPOST_DOCS_ENABLED` | `docs_enabled` | `true` | Serve interactive `/docs` and `/openapi.json` routes. |

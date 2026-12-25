@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vitepress dev",
-    "build": "vitepress build",
+    "build": "node scripts/error-ref.mjs && vitepress build && node scripts/llms.mjs",
     "preview": "vitepress preview",
     "openapi:sync": "node scripts/sync-openapi.mjs"
   },

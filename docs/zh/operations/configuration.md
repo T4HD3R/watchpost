@@ -1,5 +1,5 @@
 ---
-description: "Watchpost 完整配置参考：44 项环境变量与 YAML 配置键说明、优先级、启动校验规则及带注释的生产级 watchpost.yaml 模板。"
+description: "Watchpost 完整配置参考：所有环境变量与 YAML 配置键说明、优先级、启动校验规则及带注释的生产级 watchpost.yaml 模板。"
 ---
 
 # 配置项全参考 {#configuration-reference}
@@ -40,7 +40,8 @@ Watchpost 启动时会对关键配置执行严格校验（`Config.Validate()`）
 | `WATCHPOST_ENVIRONMENT` | `environment` | `development` | 运行模式：`development` 或 `production`。 |
 | `WATCHPOST_DATA_DIR` | `data_dir` | `./data` | 数据目录，存放 `watchpost.sqlite3`、CAS `blobs/`、`.master.key` 与 `.setup.token`。 |
 | `WATCHPOST_WATCH_ROOTS` | `watch_roots` | `./watch` | 逗号分隔的允许监听根目录（填 `*` 则允许除 `DataDir` 外的所有目录）。 |
-| `WATCHPOST_HTTP_ADDR` | `http_addr` | `0.0.0.0:8080` | HTTP 监听地址（`host:port`）。 |
+| `WATCHPOST_TRANSFER_CONCURRENCY` | `transfer_concurrency` | `32` | 并发原始传输上限（1–65536）；饱和退避，返回 429 与 Retry-After。 |
+| `WATCHPOST_HTTP_ADDR` | `http_addr` | `127.0.0.1:8080` | HTTP 监听地址（`host:port`）。 |
 | `WATCHPOST_WEB_ORIGIN` | `web_origin` | *(空)* | 对外公网源地址（如 `https://watchpost.example.com`），用于 `/d/{token}` 链接、详情链接与 OIDC 回调校验。 |
 | `WATCHPOST_CORS_ORIGINS` | `cors_origins` | `http://localhost:5173` | 逗号分隔的允许 CORS 来源（或 `*`）。 |
 | `WATCHPOST_DOCS_ENABLED` | `docs_enabled` | `true` | 是否暴露内置交互式 `/docs` 与 `/openapi.json`。 |

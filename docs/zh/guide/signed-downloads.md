@@ -83,3 +83,7 @@ Cache-Control: private, no-store
 1. `POST /api/v1/deliveries/{id}/attachments/{index}/ticket` 签发一张 **60 秒有效** 的 HMAC-SHA256 签名票据，严格绑定 `(delivery_id, attachment_index, exp)`。
 2. 浏览器直接跳转至 `GET /api/v1/deliveries/{id}/attachments/{index}/download?ticket=...` 原生流式下载，既避免在 URL 中暴露长期会话令牌，也不会把大文件读进浏览器 JS 内存。
 3. API 客户端也可直接携带 `Authorization: Bearer ...` 请求该下载接口。
+
+## 收件人页面
+
+交付详情中选择有保留副本的文件。先预览，核对文件名和有效期后再签发。页面提供大小、SHA-256 和 UTC 失效时间，直接下载接口继续支持断点续传。链接本身就是凭证，不要发到公开工单。

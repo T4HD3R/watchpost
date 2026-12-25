@@ -27,7 +27,7 @@ watchpost help                     打印帮助信息（支持 --help、-h）
 
 | 参数 | 覆盖的环境变量 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
-| `--addr` | `WATCHPOST_HTTP_ADDR` | `0.0.0.0:8080` | HTTP 监听地址（`host:port`）。 |
+| `--addr` | `WATCHPOST_HTTP_ADDR` | `127.0.0.1:8080` | HTTP 监听地址（`host:port`）。 |
 | `--data-dir` | `WATCHPOST_DATA_DIR` | `./data` | 数据目录，存放 `watchpost.sqlite3`、CAS `blobs/`、`.master.key` 与 `.setup.token`。 |
 | `--watch-root` | `WATCHPOST_WATCH_ROOTS` | `./watch` | 逗号分隔的允许监听根目录（填 `*` 则允许除 `DataDir` 外的所有目录）。 |
 
@@ -111,3 +111,22 @@ watchpost openapi > openapi.json
 $ watchpost version
 watchpost 1.0.0
 ```
+
+## 面向自动化的命令
+
+```sh
+watchpost version --json
+watchpost config validate --json
+watchpost doctor --json
+watchpost status --url http://127.0.0.1:8080 --json
+watchpost serve --dry-run --json
+watchpost check --dry-run --json
+watchpost backup --from "$DATA" --to "$BUNDLE" --dry-run --json
+watchpost restore --from "$BUNDLE" --to "$NEW" --dry-run --json
+watchpost share --delivery "$ID" --index 0 --ttl-seconds 900 --dry-run --json
+watchpost mcp --url http://127.0.0.1:8080
+```
+
+新增运维命令使用退出码 0 成功、1 执行失败、2 用法或配置不正确、3 在线探测失败。backup、restore、share 默认仅预演，明确传入 `--apply` 才执行。通过标准输入配合 `user create --password-stdin` 提供密码。
+
+[安全运维](../operations/agent) · [离线恢复](../operations/recovery)

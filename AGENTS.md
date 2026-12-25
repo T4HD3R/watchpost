@@ -53,3 +53,7 @@ This repository hosts **Watchpost** — a single-binary, zero-dependency, self-h
 - Frontend embed build: `pnpm --dir web build`
 - End-to-end smoke test: `pnpm --dir web test:e2e`
 - Install git hooks: `lefthook install`
+
+## Operating a running instance
+
+Use [the shipped operator skill](skills/watchpost-ops/SKILL.md). Prefer read-only CLI/MCP discovery and scoped credentials. Never put recipient links or token material in logs. Backup and restore use a new directory and require all writers to stop. Run the operational smoke test against the built binary as part of any CLI/MCP change.

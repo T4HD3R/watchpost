@@ -1,10 +1,10 @@
 ---
-description: "Watchpost 完整 REST API 端点清单（OpenAPI 3.1 共 55 路径 / 72 操作）与原始流式上传、下载及健康探针路由。"
+description: "Watchpost 完整 REST API 端点清单（OpenAPI 3.1 共 56 路径 / 73 操作）与原始流式上传、下载及健康探针路由。"
 ---
 
 # API 接口参考 {#api-endpoint-reference}
 
-Watchpost 的 JSON REST API 使用 **Huma v2** 在代码中直接声明并生成 **OpenAPI 3.1.0** 契约（共 **55 个路径 / 72 个操作**），同时搭配专用的原始二进制流式上传、下载、健康探针与 Prometheus 指标路由。
+Watchpost 的 JSON REST API 使用 **Huma v2** 在代码中直接声明并生成 **OpenAPI 3.1.0** 契约（共 **56 个路径 / 73 个操作**），同时搭配专用的原始二进制流式上传、下载、健康探针与 Prometheus 指标路由。
 
 ::: tip 交互式文档与机器可读契约
 - **下载 OpenAPI 3.1 JSON**：<a href="../../openapi.json" target="_blank" rel="noreferrer">`openapi.json`</a>（直接同步自 `go run ./cmd/watchpost openapi`）
@@ -28,7 +28,7 @@ Watchpost 的 JSON REST API 使用 **Huma v2** 在代码中直接声明并生成
 
 ---
 
-## OpenAPI 3.1 端点列表（55 路径 · 72 操作） {#openapi-3-1-endpoints-55-paths-·-72-operations}
+## OpenAPI 3.1 端点列表（56 路径 · 72 操作） {#openapi-3-1-endpoints-56-paths-·-72-operations}
 
 ### 认证与 API 密钥（12 个操作） {#auth-api-keys-12-operations}
 
@@ -141,3 +141,7 @@ Watchpost 的 JSON REST API 使用 **Huma v2** 在代码中直接声明并生成
 | `GET` | `/api/v1/stats/queue` | `viewer` | `queue-stats` | 实时队列状态深度（`staged`、`pending`、`retrying`、`running`、`failed`）与积压时长。 |
 | `GET` | `/api/v1/stats/analytics` | `viewer` | `analytics-stats` | 投递趋势、尝试延迟、驱动分布与文件动态分析（`?window=24h\|7d`）。 |
 | `GET` | `/api/v1/audit-logs` | `admin` | `audit-logs-list` | 分页查询运维与自动化审计日志（`?entity_type=`、`?q=`、`?limit=`、`?offset=`）。 |
+
+## 面向收件人的交付
+
+已认证 operator 可调用 `POST /api/v1/deliveries/{id}/attachments/{index}/share` 预演（默认），或传入 `{"apply":true,"ttl_seconds":900}` 为保留的附件签发链接。规则受限密钥必须匹配当前规则，纯接入密钥无此权限。收件人打开 `GET /share/{token}` 不消耗下载次数；实际下载走 `GET /d/{token}`。
