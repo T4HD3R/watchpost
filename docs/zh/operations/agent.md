@@ -26,4 +26,4 @@
 
 资源 `watchpost://operations/runbook` 和提示词 `inspect` 提供巡检流程。签发不建议盲目重试。离线维护请用[恢复手册](./recovery)，不要赋予 MCP 任意 shell 权限。
 
-[运维 Skill](https://github.com/T4HD3R/watchpost/blob/develop/skills/watchpost-ops/SKILL.md) · [客户端配置](https://github.com/T4HD3R/watchpost/tree/develop/integrations/mcp) · [CLI](../api/cli)。每次构建自动在站点根目录发布 `llms.txt` 和 `llms-full.txt`。
+<a href="../../operations-kit/SKILL.txt" download="SKILL.md">运维 Skill</a> · <a href="../../operations-kit/claude-desktop.json" download>Claude Desktop</a> · <a href="../../operations-kit/cursor.json" download>Cursor</a> · <a href="../../operations-kit/antigravity.json" download>Antigravity</a> · [CLI](../api/cli)。每次构建自动在站点根目录发布 `llms.txt` 和 `llms-full.txt`。

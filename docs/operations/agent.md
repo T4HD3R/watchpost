@@ -26,4 +26,4 @@ Use the binary shipped with this source revision. Start a stdio MCP child with *
 
 The runbook resource is `watchpost://operations/runbook`. The `inspect` prompt asks for read-only checks first. Never retry issuance blindly. For offline maintenance use [recovery](./recovery), not general-purpose shell access via MCP.
 
-[Operations skill](https://github.com/T4HD3R/watchpost/blob/develop/skills/watchpost-ops/SKILL.md) · [Client profiles](https://github.com/T4HD3R/watchpost/tree/develop/integrations/mcp) · [CLI](../api/cli). The site publishes `llms.txt` and `llms-full.txt` next to its homepage on each docs build.
+<a href="../operations-kit/SKILL.txt" download="SKILL.md">Operations skill</a> · <a href="../operations-kit/claude-desktop.json" download>Claude Desktop</a> · <a href="../operations-kit/cursor.json" download>Cursor</a> · <a href="../operations-kit/antigravity.json" download>Antigravity</a> · [CLI](../api/cli). The site publishes `llms.txt` and `llms-full.txt` next to its homepage on each docs build.
