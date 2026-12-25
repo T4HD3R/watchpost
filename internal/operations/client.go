@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/T4HD3R/watchpost/internal/config"
 	"io"
 	"net"
 	"net/http"
@@ -15,6 +14,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/T4HD3R/watchpost/internal/config"
 )
 
 type Client struct {
@@ -28,7 +29,8 @@ func NewClient(origin, token string) (Client, error) {
 		return Client{}, errors.New("target must be an HTTP(S) origin")
 	}
 	ip := net.ParseIP(u.Hostname())
-	if u.Scheme != "https" && !(u.Scheme == "http" && (u.Hostname() == "localhost" || (ip != nil && ip.IsLoopback()))) {
+	loopbackHTTP := u.Scheme == "http" && (u.Hostname() == "localhost" || (ip != nil && ip.IsLoopback()))
+	if u.Scheme != "https" && !loopbackHTTP {
 		return Client{}, errors.New("use HTTPS for remote hosts or HTTP loopback for local probes")
 	}
 	return Client{strings.TrimRight(origin, "/"), token, &http.Client{Timeout: 5 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}, nil
@@ -57,7 +59,7 @@ func (c Client) request(ctx context.Context, method, path string, body any, auth
 	if e != nil {
 		return nil, fmt.Errorf("target unavailable: %w", e)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		return nil, fmt.Errorf("%s: HTTP %d; check readiness, token role and rule scope", path, resp.StatusCode)
 	}

@@ -10,10 +10,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/T4HD3R/watchpost/internal/domain"
-	"github.com/T4HD3R/watchpost/internal/security"
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/go-chi/chi/v5"
+
+	"github.com/T4HD3R/watchpost/internal/domain"
+	"github.com/T4HD3R/watchpost/internal/security"
 )
 
 //go:embed share.html

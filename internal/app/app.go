@@ -287,7 +287,7 @@ func (a *App) Run(ctx context.Context) error {
 		IdleTimeout:       120 * time.Second,
 	}
 
-	listener, listenErr := net.Listen("tcp", a.Config.HTTPAddr)
+	listener, listenErr := (&net.ListenConfig{}).Listen(ctx, "tcp", a.Config.HTTPAddr)
 	if listenErr != nil {
 		_ = a.Store.Close()
 		return fmt.Errorf("listen: %w", listenErr)

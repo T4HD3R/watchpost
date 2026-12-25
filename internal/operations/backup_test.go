@@ -30,7 +30,9 @@ func TestOfflineRecovery(t *testing.T) {
 	if _, e = CopyState(data, bundle, false, true); e == nil {
 		t.Fatal("live backup allowed")
 	}
-	l.Close()
+	if err := l.Close(); err != nil {
+		t.Fatal(err)
+	}
 	if _, e = CopyState(data, bundle, false, true); e != nil {
 		t.Fatal(e)
 	}

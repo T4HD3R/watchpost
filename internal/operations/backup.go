@@ -89,7 +89,7 @@ func CopyState(source, dest string, restore, apply bool) (res CopyResult, err er
 	if e != nil {
 		return res, e
 	}
-	defer root.Close()
+	defer func() { _ = root.Close() }()
 	if _, e = root.Stat("watchpost.sqlite3"); e != nil {
 		return res, errors.New("source lacks watchpost.sqlite3")
 	}
@@ -132,7 +132,7 @@ func CopyState(source, dest string, restore, apply bool) (res CopyResult, err er
 		if e != nil {
 			return res, e
 		}
-		defer l.Close()
+		defer func() { _ = l.Close() }()
 	}
 	if apply {
 		if e = os.Mkdir(d, 0700); e != nil {
@@ -181,7 +181,7 @@ func CopyState(source, dest string, restore, apply bool) (res CopyResult, err er
 		if e != nil {
 			return e
 		}
-		defer in.Close()
+		defer func() { _ = in.Close() }()
 		h := sha256.New()
 		var w io.Writer = h
 		var out *os.File

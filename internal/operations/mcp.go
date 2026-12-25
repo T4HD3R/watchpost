@@ -5,9 +5,10 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/T4HD3R/watchpost/internal/config"
 	"io"
 	"strings"
+
+	"github.com/T4HD3R/watchpost/internal/config"
 )
 
 type obj = map[string]any

@@ -5,12 +5,14 @@ import (
 	"crypto/sha256"
 	"errors"
 	"fmt"
-	"github.com/T4HD3R/watchpost/internal/config"
-	"gopkg.in/yaml.v3"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
+
+	"gopkg.in/yaml.v3"
+
+	"github.com/T4HD3R/watchpost/internal/config"
 )
 
 // SetLogLevel is deliberately not a general file writer. The operator chooses
@@ -26,7 +28,13 @@ func SetLogLevel(value, expected string, apply bool) (map[string]any, error) {
 	if !slices.Contains([]string{"debug", "info", "warn", "error"}, value) {
 		return nil, errors.New("log_level must be debug, info, warn or error")
 	}
-	info, e := os.Lstat(path)
+	dirRoot, e := os.OpenRoot(filepath.Dir(path))
+	if e != nil {
+		return nil, e
+	}
+	defer func() { _ = dirRoot.Close() }()
+	name := filepath.Base(path)
+	info, e := dirRoot.Lstat(name)
 	if e != nil {
 		return nil, e
 	}
@@ -34,11 +42,11 @@ func SetLogLevel(value, expected string, apply bool) (map[string]any, error) {
 		return nil, errors.New("a regular configuration file under 1 MiB is required")
 	}
 	if apply {
-		lf, e := os.OpenFile(path+".lock", os.O_CREATE|os.O_RDWR, 0600)
+		lf, e := dirRoot.OpenFile(name+".lock", os.O_CREATE|os.O_RDWR, 0600)
 		if e != nil {
 			return nil, e
 		}
-		defer lf.Close()
+		defer func() { _ = lf.Close() }()
 		if e = lockFile(lf); e != nil {
 			return nil, errors.New("another configuration edit is active")
 		}
@@ -47,7 +55,7 @@ func SetLogLevel(value, expected string, apply bool) (map[string]any, error) {
 	if e != nil {
 		return nil, e
 	}
-	raw, e := os.ReadFile(path)
+	raw, e := dirRoot.ReadFile(name)
 	if e != nil {
 		return nil, e
 	}
@@ -89,7 +97,7 @@ func SetLogLevel(value, expected string, apply bool) (map[string]any, error) {
 	if e != nil {
 		return nil, e
 	}
-	defer os.Remove(f.Name())
+	defer func() { _ = dirRoot.Remove(filepath.Base(f.Name())) }()
 	if _, e = f.Write(b); e == nil {
 		e = f.Sync()
 	}
@@ -100,11 +108,11 @@ func SetLogLevel(value, expected string, apply bool) (map[string]any, error) {
 	if ce != nil {
 		return nil, ce
 	}
-	current, e := os.ReadFile(path)
+	current, e := dirRoot.ReadFile(name)
 	if e != nil || !bytes.Equal(raw, current) {
 		return nil, errors.New("configuration changed while editing; preview again")
 	}
-	if e = os.Rename(f.Name(), path); e != nil {
+	if e = dirRoot.Rename(filepath.Base(f.Name()), name); e != nil {
 		return nil, e
 	}
 	out["revision"] = fmt.Sprintf("%x", sha256.Sum256(b))

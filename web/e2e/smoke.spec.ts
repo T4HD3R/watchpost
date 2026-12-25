@@ -1,4 +1,4 @@
-import { type ChildProcess, spawn } from "node:child_process";
+import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import http from "node:http";
 import net from "node:net";
@@ -322,7 +322,10 @@ test.describe("Watchpost v1.0 Single-Binary True-UI Smoke E2E", () => {
     await expect(page.getByText("E2E Two-Stage Rule")).toBeVisible();
 
     // 8. Open RuleRunModal from /rules, verify empty-upload guard, then upload CSV via UI modal
-    await page.getByRole("button", { name: /E2E Two-Stage Rule/ }).first().click();
+    await page
+      .getByRole("button", { name: /E2E Two-Stage Rule/ })
+      .first()
+      .click();
     await page.getByRole("dialog").getByRole("button", { name: "上传本地文件" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "立即发送" }).click();
     await expect(page.getByRole("dialog").getByText("请先选择要上传的本地文件。")).toBeVisible();
@@ -337,7 +340,8 @@ test.describe("Watchpost v1.0 Single-Binary True-UI Smoke E2E", () => {
         () =>
           sinkRequests.some((r) => r.method === "PUT" && r.path.endsWith("/ui-upload.csv")) &&
           sinkRequests.some(
-            (r) => r.method === "POST" && r.path === "/feishu" && r.body.includes("X-Amz-Signature"),
+            (r) =>
+              r.method === "POST" && r.path === "/feishu" && r.body.includes("X-Amz-Signature"),
           ),
         { timeout: 15_000 },
       )
@@ -388,7 +392,8 @@ test.describe("Watchpost v1.0 Single-Binary True-UI Smoke E2E", () => {
         () =>
           sinkRequests.some((r) => r.method === "PUT" && r.path.endsWith("/e2e-artifact.csv")) &&
           sinkRequests.filter(
-            (r) => r.method === "POST" && r.path === "/feishu" && r.body.includes("X-Amz-Signature"),
+            (r) =>
+              r.method === "POST" && r.path === "/feishu" && r.body.includes("X-Amz-Signature"),
           ).length >= 2,
         { timeout: 15_000 },
       )
@@ -412,21 +417,121 @@ test.describe("Watchpost v1.0 Single-Binary True-UI Smoke E2E", () => {
     await page.getByRole("button", { name: "预览交付链接" }).first().click();
     await expect(page.getByText("任何拿到链接的人都可在 15 分钟内下载此文件。")).toBeVisible();
     await page.getByRole("button", { name: "签发 15 分钟链接" }).first().click();
-    const recipientPath = await page.getByRole("link", { name: "打开交付页" }).first().getAttribute("href");
+    const recipientPath = await page
+      .getByRole("link", { name: "打开交付页" })
+      .first()
+      .getAttribute("href");
     expect(recipientPath).toBeTruthy();
     const recipient = await page.context().newPage();
     await recipient.goto(new URL(recipientPath!, baseURL).href);
-    await expect(recipient.getByRole("heading", {name:"e2e-artifact.csv"})).toBeVisible();
-    for (const colorScheme of ["light","dark"] as const) {
-      await recipient.emulateMedia({colorScheme});
+    await expect(recipient.getByRole("heading", { name: "e2e-artifact.csv" })).toBeVisible();
+    for (const colorScheme of ["light", "dark"] as const) {
+      await recipient.emulateMedia({ colorScheme });
       await expect(recipient.getByRole("link")).toBeVisible();
-      expect(await recipient.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      expect(
+        await recipient.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      ).toBe(true);
     }
     const direct = await recipient.getByRole("link").getAttribute("href");
-    const segment = await fetch(new URL(direct!,baseURL), {headers:{range:"bytes=0-2"}});
+    const segment = await fetch(new URL(direct!, baseURL), { headers: { range: "bytes=0-2" } });
     expect(segment.status).toBe(206);
     expect(await segment.text()).toBe("k,v");
     await recipient.close();
+
+    // Real operator-scoped CLI and MCP writes: preview is side-effect-free; only apply issues a URL.
+    const operator = await page.evaluate(() => localStorage.getItem("watchpost-session-token"));
+    const keyReply = await fetch(baseURL + "/api/v1/api-keys", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: "Bearer " + operator },
+      body: JSON.stringify({
+        name: "E2E link issuer",
+        role: "operator",
+        allowed_rule_ids: [ruleId],
+        ingest_only: false,
+      }),
+    });
+    expect(keyReply.status).toBeLessThan(300);
+    const scoped = (await keyReply.json()).token;
+    const binary =
+      process.env.WATCHPOST_BIN || path.resolve(import.meta.dirname, "../../bin/watchpost");
+    const runOps = (args: string[], input?: string) => {
+      const result = spawnSync(binary, args, {
+        env: { ...process.env, WATCHPOST_CLIENT_TOKEN: scoped },
+        input,
+        encoding: "utf8",
+        timeout: 10000,
+      });
+      expect(result.status).toBe(0);
+      return result.stdout;
+    };
+    const cliPreview = JSON.parse(
+      runOps(["share", "--url", baseURL, "--delivery", feishuDelivery.id, "--dry-run", "--json"]),
+    );
+    expect(cliPreview.result.applied).toBe(false);
+    expect(cliPreview.result.share_url).toBeUndefined();
+    const mcpInput =
+      [
+        {
+          jsonrpc: "2.0",
+          id: 1,
+          method: "initialize",
+          params: {
+            protocolVersion: "2025-11-25",
+            capabilities: {},
+            clientInfo: { name: "watchpost-e2e", version: "1" },
+          },
+        },
+        { jsonrpc: "2.0", method: "notifications/initialized" },
+        {
+          jsonrpc: "2.0",
+          id: 2,
+          method: "tools/call",
+          params: { name: "share", arguments: { delivery: feishuDelivery.id, apply: true } },
+        },
+      ]
+        .map((x) => JSON.stringify(x))
+        .join("\n") + "\n";
+    const rpc = runOps(["mcp", "--url", baseURL, "--allow-share"], mcpInput)
+      .trim()
+      .split("\n")
+      .map((x) => JSON.parse(x));
+    expect(rpc[1].result.isError).toBe(false);
+    const mcpLink = JSON.parse(rpc[1].result.content[0].text).share_url;
+    expect((await fetch(mcpLink)).status).toBe(200);
+
+    // A 16 MiB retained artifact, downloaded as eight concurrent contiguous 206 responses.
+    const mib = 1024 * 1024;
+    const body = Buffer.alloc(16 * mib);
+    for (let i = 0; i < 16; i++) body.fill(i, i * mib, (i + 1) * mib);
+    const pushed = await fetch(baseURL + "/api/v1/rules/" + ruleId + "/ingest", {
+      method: "POST",
+      headers: {
+        authorization: "Bearer " + apiKey,
+        "content-type": "application/octet-stream",
+        "x-filename": "range-fixture.bin",
+        "idempotency-key": "e2e-range-16m",
+      },
+      body,
+    });
+    expect(pushed.status).toBe(200);
+    const id = (await pushed.json()).deliveries[0].id;
+    const issued = JSON.parse(
+      runOps(["share", "--url", baseURL, "--delivery", id, "--apply", "--json"]),
+    );
+    const directURL = issued.result.share_url.replace("/share/", "/d/");
+    const pieces = await Promise.all(
+      Array.from({ length: 8 }, async (_, i) => {
+        const first = i * 2 * mib,
+          last = first + 2 * mib - 1;
+        const res = await fetch(directURL, { headers: { Range: "bytes=" + first + "-" + last } });
+        expect(res.status).toBe(206);
+        expect(res.headers.get("content-range")).toBe(
+          "bytes " + first + "-" + last + "/" + body.length,
+        );
+        return Buffer.from(await res.arrayBuffer());
+      }),
+    );
+    expect(Buffer.concat(pieces).equals(body)).toBe(true);
 
     // 11. Assert 0 uncaught JS errors and 0 console errors
     expect(pageErrors).toEqual([]);

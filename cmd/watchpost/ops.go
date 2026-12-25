@@ -3,14 +3,16 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
-	"github.com/T4HD3R/watchpost/internal/app"
-	"github.com/T4HD3R/watchpost/internal/config"
-	"github.com/T4HD3R/watchpost/internal/operations"
 	"io"
 	"os"
 	"strings"
+
+	"github.com/T4HD3R/watchpost/internal/app"
+	"github.com/T4HD3R/watchpost/internal/config"
+	"github.com/T4HD3R/watchpost/internal/operations"
 )
 
 func runOps(args []string, stdout, stderr io.Writer) int {
@@ -18,7 +20,7 @@ func runOps(args []string, stdout, stderr io.Writer) int {
 	args = args[1:]
 	if op == "config" {
 		if len(args) == 0 || args[0] != "validate" {
-			fmt.Fprintln(stderr, "Usage: watchpost config validate [--json]")
+			_, _ = fmt.Fprintln(stderr, "Usage: watchpost config validate [--json]")
 			return 2
 		}
 		op = "config validate"
@@ -58,7 +60,7 @@ func runOps(args []string, stdout, stderr io.Writer) int {
 		fs.BoolVar(&allow, "allow-share", false, "Expose share issuance (requires a scoped operator token)")
 	}
 	if e := fs.Parse(args); e != nil {
-		if e == flag.ErrHelp {
+		if errors.Is(e, flag.ErrHelp) {
 			return 0
 		}
 		return 2
@@ -68,7 +70,7 @@ func runOps(args []string, stdout, stderr io.Writer) int {
 			if *jsonOut {
 				_ = json.NewEncoder(stdout).Encode(map[string]any{"ok": false, "operation": op, "code": code, "error": err.Error()})
 			} else {
-				fmt.Fprintln(stderr, err)
+				_, _ = fmt.Fprintln(stderr, err)
 			}
 			return code
 		}
@@ -76,7 +78,7 @@ func runOps(args []string, stdout, stderr io.Writer) int {
 			_ = json.NewEncoder(stdout).Encode(map[string]any{"ok": true, "operation": op, "result": result})
 		} else {
 			b, _ := json.MarshalIndent(result, "", "  ")
-			fmt.Fprintf(stdout, "%s\n", b)
+			_, _ = fmt.Fprintf(stdout, "%s\n", b)
 		}
 		return 0
 	}
@@ -114,7 +116,7 @@ func runOps(args []string, stdout, stderr io.Writer) int {
 		}
 		if op == "mcp" {
 			if e = operations.ServeMCP(os.Stdin, stdout, c, allow, edit, app.Version); e != nil {
-				fmt.Fprintln(stderr, e)
+				_, _ = fmt.Fprintln(stderr, e)
 				return 1
 			}
 			return 0

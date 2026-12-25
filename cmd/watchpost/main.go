@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
-	"github.com/T4HD3R/watchpost/internal/operations"
 	"io"
 	"log/slog"
 	"os"
@@ -15,6 +14,8 @@ import (
 	"strings"
 	"syscall"
 	_ "time/tzdata"
+
+	"github.com/T4HD3R/watchpost/internal/operations"
 
 	"github.com/T4HD3R/watchpost/internal/api"
 	"github.com/T4HD3R/watchpost/internal/app"
@@ -143,7 +144,7 @@ func runServe(args []string) {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	defer dataLock.Close()
+	defer func() { _ = dataLock.Close() }()
 	level := new(slog.LevelVar)
 	setLevel(level, cfg.LogLevel)
 	var handler slog.Handler = slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: level})
@@ -219,7 +220,7 @@ func runCheck(args []string, jsonOut, preview bool) {
 		return
 	}
 	lock := offlineLock(cfg, jsonOut)
-	defer lock.Close()
+	defer func() { _ = lock.Close() }()
 	ctx := context.Background()
 	application, err := app.Build(ctx, app.BuildOptions{Config: cfg, Logger: slog.New(slog.NewTextHandler(os.Stderr, nil))})
 	if err != nil {
@@ -288,7 +289,7 @@ func runUser(args []string) {
 		return
 	}
 	lock := offlineLock(cfg, *jsonOut)
-	defer lock.Close()
+	defer func() { _ = lock.Close() }()
 	ctx := context.Background()
 	application, err := app.Build(ctx, app.BuildOptions{Config: cfg, Logger: slog.New(slog.NewTextHandler(os.Stderr, nil))})
 	if err != nil {
