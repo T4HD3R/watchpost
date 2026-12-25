@@ -5,6 +5,7 @@ import "@fontsource-variable/geist";
 import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";
 import MermaidDiagram from "./MermaidDiagram.vue";
+import ChannelLogoStrip from "./components/ChannelLogoStrip.vue";
 import DocPageEyebrow from "./components/DocPageEyebrow.vue";
 import "./custom.css";
 
@@ -17,5 +18,6 @@ export default {
   },
   enhanceApp({ app }) {
     app.component("MermaidDiagram", MermaidDiagram);
+    app.component("ChannelLogoStrip", ChannelLogoStrip);
   },
 } satisfies Theme;

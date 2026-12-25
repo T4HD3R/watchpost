@@ -68,6 +68,13 @@ const { once } = require("node:events");
       await search.first().fill("备份");
       await page.locator(".VPLocalSearchBox .result").first().waitFor({ timeout: 8000 });
       await page.keyboard.press("Escape");
+      await page.goto(origin + "zh/channels/overview", { waitUntil: "networkidle" });
+      const icons = page.locator(".wp-channel-strip img:visible");
+      assert.ok((await icons.count()) >= 12);
+      assert.ok(
+        await icons.evaluateAll((nodes) => nodes.every((n) => n.complete && n.naturalWidth > 0)),
+        "channel icon missing",
+      );
       assert.deepEqual(errs, []);
       await page.close();
     }
