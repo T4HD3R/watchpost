@@ -33,18 +33,21 @@ import (
 
 func (s *Server) registerGatewayRoutes() {
 	// 1. Public Signed Downloads (GET / HEAD /d/{token}) — Range streaming, O(1) RAM, strict security headers.
-	s.router.Get("/d/{token}", s.handleSignedDownload)
+	admit := transferGate(s.deps.Config.TransferConcurrency)
+	s.router.Get("/d/{token}", admit(s.handleSignedDownload))
 	s.router.Head("/d/{token}", s.handleSignedDownload)
+	s.router.Get("/share/{token}", s.handleSharePage)
 
 	// 2. Operator Retained Snapshot Download (GET /api/v1/deliveries/{id}/attachments/{index}/download).
-	s.router.Get("/api/v1/deliveries/{id}/attachments/{index}/download", s.handleDeliveryAttachmentDownload)
+	s.router.Get("/api/v1/deliveries/{id}/attachments/{index}/download", admit(s.handleDeliveryAttachmentDownload))
 
 	// 3. Streaming Artifact HTTP Ingest (POST /api/v1/rules/{id}/ingest).
-	s.router.Post("/api/v1/rules/{id}/ingest", s.handleRuleIngest)
+	s.router.Post("/api/v1/rules/{id}/ingest", admit(s.handleRuleIngest))
 
 	// 4. Huma JSON endpoints for API Keys, Download Tickets, Audit Logs, Storage Stats/GC, and Live Disk Match Preview.
 	s.registerAPIKeyRoutes()
 	s.registerDownloadTicketRoute()
+	s.registerShareRoute()
 	s.registerOpsRoutes()
 	s.registerPreviewMatchRoute()
 }
@@ -92,6 +95,13 @@ func (s *Server) handleSignedDownload(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	f, _, err := s.deps.BlobStore.Open(sd.BlobSHA256)
+	if err != nil {
+		writeAPIErrorHTTP(w, domain.NewError(domain.ErrCodeNotFound, http.StatusGone, "artifact blob is no longer retained"))
+		return
+	}
+	defer func() { _ = f.Close() }()
+
 	if r.Method == http.MethodGet && !isContinuationRange {
 		ok, hitErr := s.deps.Store.RecordSignedDownloadHit(r.Context(), sd.ID, sd.BlobSHA256)
 		if hitErr != nil {
@@ -103,13 +113,6 @@ func (s *Server) handleSignedDownload(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-
-	f, _, err := s.deps.BlobStore.Open(sd.BlobSHA256)
-	if err != nil {
-		writeAPIErrorHTTP(w, domain.NewError(domain.ErrCodeNotFound, http.StatusGone, "artifact blob is no longer retained"))
-		return
-	}
-	defer func() { _ = f.Close() }()
 
 	setSafeDownloadHeaders(w, sd.Filename, sd.ContentType)
 	http.ServeContent(w, r, sd.Filename, sd.CreatedAt, f)
@@ -1125,3 +1128,23 @@ func matchesGlobLists(relPath string, includes, excludes []string) bool {
 }
 
 var _ = auth.Principal{}
+
+// Reject excess transfers promptly without queuing goroutines or buffering files.
+func transferGate(limit int) func(http.HandlerFunc) http.HandlerFunc {
+	if limit < 1 {
+		limit = 32
+	}
+	slots := make(chan struct{}, limit)
+	return func(next http.HandlerFunc) http.HandlerFunc {
+		return func(w http.ResponseWriter, r *http.Request) {
+			select {
+			case slots <- struct{}{}:
+				defer func() { <-slots }()
+				next(w, r)
+			default:
+				w.Header().Set("Retry-After", "2")
+				writeAPIErrorHTTP(w, domain.NewError("ERR_TRANSFER_BUSY", http.StatusTooManyRequests, "transfer capacity exhausted; retry after the indicated delay"))
+			}
+		}
+	}
+}

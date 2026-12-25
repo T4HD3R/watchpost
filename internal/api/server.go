@@ -102,7 +102,7 @@ func NewServer(deps Dependencies) *Server {
 	})
 	r.Get("/readyz", func(w http.ResponseWriter, req *http.Request) {
 		if err := deps.Store.Ping(req.Context()); err != nil {
-			writeJSON(w, http.StatusServiceUnavailable, map[string]any{"status": "unavailable", "error": err.Error()})
+			writeJSON(w, http.StatusServiceUnavailable, map[string]any{"status": "unavailable", "code": "database_unavailable"})
 			return
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"status": "ready"})
@@ -245,7 +245,8 @@ func (s *Server) enforceAPIKeyScope(ctx context.Context, p auth.Principal, metho
 		isInspect := method == http.MethodGet && len(parts) == 2
 		isAttDownload := method == http.MethodGet && len(parts) == 5 && parts[2] == "attachments" && parts[4] == "download"
 		isAttTicket := method == http.MethodPost && len(parts) == 5 && parts[2] == "attachments" && parts[4] == "ticket"
-		if isInspect || isAttDownload || isAttTicket {
+		isShare := !p.IngestOnly && method == http.MethodPost && len(parts) == 5 && parts[2] == "attachments" && parts[4] == "share"
+		if isInspect || isAttDownload || isAttTicket || isShare {
 			if len(p.AllowedRuleIDs) == 0 {
 				return nil
 			}
@@ -410,9 +411,13 @@ func accessLogMiddleware(logger *slog.Logger) func(http.Handler) http.Handler {
 			if (r.URL.Path == "/healthz" || r.URL.Path == "/readyz") && status < 400 {
 				return
 			}
+			logPath := r.URL.Path
+			if strings.HasPrefix(logPath, "/d/") || strings.HasPrefix(logPath, "/share/") {
+				logPath = "/" + strings.SplitN(logPath, "/", 3)[1] + "/[redacted]"
+			}
 			attrs := []any{
 				"method", r.Method,
-				"path", r.URL.Path,
+				"path", logPath,
 				"status", status,
 				"duration_ms", time.Since(start).Milliseconds(),
 				"request_id", w.Header().Get("X-Request-Id"),

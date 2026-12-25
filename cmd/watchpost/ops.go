@@ -1,0 +1,130 @@
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"github.com/T4HD3R/watchpost/internal/app"
+	"github.com/T4HD3R/watchpost/internal/config"
+	"github.com/T4HD3R/watchpost/internal/operations"
+	"io"
+	"os"
+	"strings"
+)
+
+func runOps(args []string, stdout, stderr io.Writer) int {
+	op := args[0]
+	args = args[1:]
+	if op == "config" {
+		if len(args) == 0 || args[0] != "validate" {
+			fmt.Fprintln(stderr, "Usage: watchpost config validate [--json]")
+			return 2
+		}
+		op = "config validate"
+		args = args[1:]
+	}
+	fs := flag.NewFlagSet(op, flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	jsonOut := fs.Bool("json", false, "Emit a stable JSON envelope")
+	var apply, dry, allow, edit bool
+	var from, to, url, dir, delivery string
+	var index, ttl int
+	if op == "backup" || op == "restore" || op == "share" {
+		fs.BoolVar(&dry, "dry-run", false, "Preview only (the default)")
+		fs.BoolVar(&apply, "apply", false, "Perform the previewed change")
+	}
+	if op == "backup" || op == "restore" {
+		fs.StringVar(&from, "from", "", "Source directory")
+		fs.StringVar(&to, "to", "", "New destination directory (required)")
+	}
+	if op == "doctor" || op == "config validate" {
+		fs.StringVar(&dir, "data-dir", "", "Override local data directory")
+	}
+	if op == "status" || op == "share" || op == "mcp" {
+		origin := os.Getenv("WATCHPOST_URL")
+		if origin == "" {
+			origin = "http://127.0.0.1:8080"
+		}
+		fs.StringVar(&url, "url", origin, "Operator-selected Watchpost origin")
+	}
+	if op == "share" {
+		fs.StringVar(&delivery, "delivery", "", "Delivery ID")
+		fs.IntVar(&index, "index", 0, "Attachment index")
+		fs.IntVar(&ttl, "ttl-seconds", 900, "Validity: 60–86400 seconds")
+	}
+	if op == "mcp" {
+		fs.BoolVar(&edit, "allow-config", false, "Permit revision-guarded log_level changes to WATCHPOST_CONFIG")
+		fs.BoolVar(&allow, "allow-share", false, "Expose share issuance (requires a scoped operator token)")
+	}
+	if e := fs.Parse(args); e != nil {
+		if e == flag.ErrHelp {
+			return 0
+		}
+		return 2
+	}
+	emit := func(result any, err error, code int) int {
+		if err != nil {
+			if *jsonOut {
+				_ = json.NewEncoder(stdout).Encode(map[string]any{"ok": false, "operation": op, "code": code, "error": err.Error()})
+			} else {
+				fmt.Fprintln(stderr, err)
+			}
+			return code
+		}
+		if *jsonOut {
+			_ = json.NewEncoder(stdout).Encode(map[string]any{"ok": true, "operation": op, "result": result})
+		} else {
+			b, _ := json.MarshalIndent(result, "", "  ")
+			fmt.Fprintf(stdout, "%s\n", b)
+		}
+		return 0
+	}
+	if fs.NArg() != 0 || apply && dry {
+		return emit(nil, fmt.Errorf("unexpected positional arguments or conflicting --apply and --dry-run"), 2)
+	}
+	switch op {
+	case "version":
+		return emit(map[string]string{"version": app.Version}, nil, 0)
+	case "doctor", "config validate":
+		cfg, e := config.LoadSources()
+		if dir != "" {
+			cfg.DataDir = dir
+		}
+		if e == nil {
+			e = cfg.Validate()
+		}
+		if e != nil {
+			return emit(nil, e, 2)
+		}
+		if op == "doctor" {
+			return emit(operations.Doctor(cfg), nil, 0)
+		}
+		return emit(map[string]any{"valid": true, "side_effects": false}, nil, 0)
+	case "backup", "restore":
+		if from == "" || to == "" {
+			return emit(nil, fmt.Errorf("provide --from and --to; destination must be new"), 2)
+		}
+		result, e := operations.CopyState(from, to, op == "restore", apply)
+		return emit(result, e, 1)
+	case "status", "share", "mcp":
+		c, e := operations.NewClient(strings.TrimSpace(url), os.Getenv("WATCHPOST_CLIENT_TOKEN"))
+		if e != nil {
+			return emit(nil, e, 2)
+		}
+		if op == "mcp" {
+			if e = operations.ServeMCP(os.Stdin, stdout, c, allow, edit, app.Version); e != nil {
+				fmt.Fprintln(stderr, e)
+				return 1
+			}
+			return 0
+		}
+		if op == "share" {
+			result, e := c.Share(context.Background(), delivery, index, ttl, apply)
+			return emit(result, e, 1)
+		}
+		result, e := c.Status(context.Background())
+		return emit(result, e, 3)
+	}
+	return 2
+}

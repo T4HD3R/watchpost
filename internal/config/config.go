@@ -1,9 +1,16 @@
 package config
 
 import (
+	"bytes"
+	"errors"
 	"fmt"
+	"io"
+	"net"
+	"net/url"
 	"os"
 	"path/filepath"
+	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -41,6 +48,7 @@ type Config struct {
 	WatcherReconcileInterval time.Duration `yaml:"watcher_reconcile_interval"`
 	WatcherReconcileLookback time.Duration `yaml:"watcher_reconcile_lookback"`
 
+	TransferConcurrency  int           `yaml:"transfer_concurrency"`
 	MaxAttachmentBytes   int64         `yaml:"max_attachment_bytes"`
 	MaxWebhookBytes      int64         `yaml:"max_webhook_bytes"`
 	MaxBlobDiskBytes     int64         `yaml:"max_blob_disk_bytes"`
@@ -74,7 +82,7 @@ func Default() Config {
 		Environment:              "development",
 		DataDir:                  "./data",
 		WatchRoots:               []string{"./watch"},
-		HTTPAddr:                 "0.0.0.0:8080",
+		HTTPAddr:                 "127.0.0.1:8080",
 		CORSOrigins:              []string{"http://localhost:5173"},
 		DocsEnabled:              true,
 		LogLevel:                 "info",
@@ -91,6 +99,7 @@ func Default() Config {
 		WatcherSettleSeconds:     5,
 		WatcherReconcileInterval: 60 * time.Second,
 		WatcherReconcileLookback: 5 * time.Minute,
+		TransferConcurrency:      32,
 		MaxAttachmentBytes:       25 << 20, // 25 MiB
 		MaxWebhookBytes:          2 << 30,  // 2 GiB
 		MaxBlobDiskBytes:         10 << 30, // 10 GiB
@@ -113,6 +122,15 @@ func Default() Config {
 
 // Load reads configuration from optional YAML file and WATCHPOST_* environment variables.
 func Load() (Config, error) {
+	cfg, e := LoadSources()
+	if e != nil {
+		return cfg, e
+	}
+	return cfg, cfg.Validate()
+}
+
+// LoadSources decodes and type-checks inputs; a CLI caller applies flags before final validation.
+func LoadSources() (Config, error) {
 	cfg := Default()
 
 	if path := strings.TrimSpace(os.Getenv("WATCHPOST_CONFIG")); path != "" {
@@ -121,70 +139,115 @@ func Load() (Config, error) {
 		if err != nil {
 			return cfg, fmt.Errorf("read config file %q: %w", path, err)
 		}
-		if err := yaml.Unmarshal(raw, &cfg); err != nil {
-			return cfg, fmt.Errorf("parse config file %q: %w", path, err)
+		dec := yaml.NewDecoder(bytes.NewReader(raw))
+		dec.KnownFields(true)
+		if err := dec.Decode(&cfg); err != nil && !errors.Is(err, io.EOF) {
+			return cfg, fmt.Errorf("invalid YAML in %q; check field names, types and indentation", path)
+		}
+		var more any
+		if err := dec.Decode(&more); !errors.Is(err, io.EOF) {
+			return cfg, fmt.Errorf("expected one YAML document in %q", path)
 		}
 	}
 
-	applyEnv(&cfg)
-	if err := cfg.Validate(); err != nil {
+	if err := applyEnv(&cfg); err != nil {
 		return cfg, err
 	}
 	return cfg, nil
 }
 
-func applyEnv(cfg *Config) {
-	setStr("WATCHPOST_ENVIRONMENT", &cfg.Environment)
-	setStr("WATCHPOST_DATA_DIR", &cfg.DataDir)
-	setList("WATCHPOST_WATCH_ROOTS", &cfg.WatchRoots)
-	setStr("WATCHPOST_HTTP_ADDR", &cfg.HTTPAddr)
-	setList("WATCHPOST_CORS_ORIGINS", &cfg.CORSOrigins)
-	setBool("WATCHPOST_DOCS_ENABLED", &cfg.DocsEnabled)
-	setStr("WATCHPOST_WEB_ORIGIN", &cfg.WebOrigin)
-	setStr("WATCHPOST_LOG_LEVEL", &cfg.LogLevel)
-	setStr("WATCHPOST_LOG_FORMAT", &cfg.LogFormat)
-	setInt("WATCHPOST_SQLITE_BUSY_TIMEOUT_MS", &cfg.SQLiteBusyTimeoutMS)
-	setInt("WATCHPOST_SQLITE_READ_CONNS", &cfg.SQLiteReadConns)
-	setInt("WATCHPOST_QUEUE_CONCURRENCY", &cfg.QueueConcurrency)
-	setInt("WATCHPOST_QUEUE_BATCH_SIZE", &cfg.QueueBatchSize)
-	setDur("WATCHPOST_QUEUE_POLL_INTERVAL", &cfg.QueuePollInterval)
-	setDur("WATCHPOST_QUEUE_LEASE_DURATION", &cfg.QueueLeaseDuration)
-	setDur("WATCHPOST_QUEUE_HEARTBEAT_INTERVAL", &cfg.QueueHeartbeatInterval)
-	setInt("WATCHPOST_QUEUE_MAX_ATTEMPTS", &cfg.QueueMaxAttempts)
-	setStr("WATCHPOST_WATCHER_BACKEND", &cfg.WatcherBackend)
-	setInt("WATCHPOST_WATCHER_SETTLE_SECONDS", &cfg.WatcherSettleSeconds)
-	setDur("WATCHPOST_WATCHER_RECONCILE_INTERVAL", &cfg.WatcherReconcileInterval)
-	setDur("WATCHPOST_WATCHER_RECONCILE_LOOKBACK", &cfg.WatcherReconcileLookback)
-	setInt64("WATCHPOST_MAX_ATTACHMENT_BYTES", &cfg.MaxAttachmentBytes)
-	setInt64("WATCHPOST_MAX_WEBHOOK_BYTES", &cfg.MaxWebhookBytes)
-	setInt64("WATCHPOST_MAX_BLOB_DISK_BYTES", &cfg.MaxBlobDiskBytes)
-	setInt64("WATCHPOST_MAX_INGEST_BYTES", &cfg.MaxIngestBytes)
-	setDur("WATCHPOST_SIGNED_DOWNLOAD_TTL", &cfg.SignedDownloadTTL)
-	setInt("WATCHPOST_STORAGE_RETENTION_DAYS", &cfg.StorageRetentionDays)
-	setStr("WATCHPOST_MAIL_FROM_ADDRESS", &cfg.MailFromAddress)
-	setStr("WATCHPOST_MAIL_FROM_NAME", &cfg.MailFromName)
-	setStr("WATCHPOST_DEFAULT_TIMEZONE", &cfg.DefaultTimezone)
-	setBool("WATCHPOST_DRY_RUN", &cfg.DryRun)
-	setBool("WATCHPOST_WEBHOOK_ALLOW_PRIVATE", &cfg.WebhookAllowPrivate)
-	setList("WATCHPOST_WEBHOOK_ALLOWED_HOSTS", &cfg.WebhookAllowedHosts)
-	setBool("WATCHPOST_OUTBOUND_ALLOW_ENV_PROXY", &cfg.OutboundAllowEnvProxy)
-	setStr("WATCHPOST_MASTER_KEY", &cfg.MasterKey)
-	setStr("WATCHPOST_API_TOKEN", &cfg.APIToken)
-	setStr("WATCHPOST_SETUP_TOKEN", &cfg.SetupToken)
-	setList("WATCHPOST_TRUSTED_PROXIES", &cfg.TrustedProxies)
-	setBool("WATCHPOST_METRICS_PUBLIC", &cfg.MetricsPublic)
-	setBool("WATCHPOST_REQUIRE_AUTH", &cfg.RequireAuth)
-	setDur("WATCHPOST_SESSION_TTL", &cfg.SessionTTL)
-	setInt("WATCHPOST_LOGIN_MAX_FAILURES", &cfg.LoginMaxFailures)
-	setDur("WATCHPOST_LOGIN_LOCKOUT", &cfg.LoginLockout)
+// The YAML field is the canonical key for both file and environment input.
+// Never echo a rejected value; it may have been injected by a secrets manager.
+func applyEnv(c *Config) error {
+	v := reflect.ValueOf(c).Elem()
+	for i := 0; i < v.NumField(); i++ {
+		f := v.Field(i)
+		k := "WATCHPOST_" + strings.ToUpper(v.Type().Field(i).Tag.Get("yaml"))
+		raw, ok := os.LookupEnv(k)
+		if !ok {
+			continue
+		}
+		raw = strings.TrimSpace(raw)
+		if f.Type() == reflect.TypeFor[time.Duration]() {
+			d, e := time.ParseDuration(raw)
+			if e != nil {
+				return fmt.Errorf("%s: expected a duration, e.g. 30s", k)
+			}
+			f.SetInt(int64(d))
+			continue
+		}
+		switch f.Kind() {
+		case reflect.String:
+			f.SetString(raw)
+		case reflect.Bool:
+			b, e := strconv.ParseBool(raw)
+			if e != nil {
+				return fmt.Errorf("%s: expected true or false", k)
+			}
+			f.SetBool(b)
+		case reflect.Int, reflect.Int64:
+			n, e := strconv.ParseInt(raw, 10, f.Type().Bits())
+			if e != nil {
+				return fmt.Errorf("%s: expected an integer", k)
+			}
+			f.SetInt(n)
+		case reflect.Slice:
+			var items []string
+			for _, p := range strings.Split(raw, ",") {
+				if x := strings.TrimSpace(p); x != "" {
+					items = append(items, x)
+				}
+			}
+			f.Set(reflect.ValueOf(items))
+		default:
+			return fmt.Errorf("unsupported configuration type for %s", k)
+		}
+	}
+	return nil
 }
 
 func (c Config) Validate() error {
+	if !slices.Contains([]string{"development", "production"}, c.Environment) {
+		return fmt.Errorf("environment must be development or production")
+	}
+	if !slices.Contains([]string{"debug", "info", "warn", "warning", "error"}, c.LogLevel) || !slices.Contains([]string{"auto", "json", "text"}, c.LogFormat) {
+		return fmt.Errorf("invalid log_level or log_format")
+	}
+	if !slices.Contains([]string{"auto", "native", "polling"}, c.WatcherBackend) {
+		return fmt.Errorf("watcher_backend must be auto, native or polling")
+	}
+	_, port, err := net.SplitHostPort(c.HTTPAddr)
+	pn, pe := strconv.Atoi(port)
+	if err != nil || pe != nil || pn < 0 || pn > 65535 {
+		return fmt.Errorf("http_addr must be host:port (0–65535)")
+	}
+	if c.WebOrigin != "" {
+		u, e := url.Parse(c.WebOrigin)
+		if e != nil || u.Hostname() == "" || (u.Scheme != "https" && u.Scheme != "http") || u.User != nil || u.RawQuery != "" || u.Fragment != "" || (u.Path != "" && u.Path != "/") {
+			return fmt.Errorf("web_origin must be an absolute HTTP(S) origin without path or credentials")
+		}
+	}
+	for _, cidr := range c.TrustedProxies {
+		if net.ParseIP(cidr) == nil {
+			if _, _, e := net.ParseCIDR(cidr); e != nil {
+				return fmt.Errorf("trusted_proxies expects IP addresses or CIDRs")
+			}
+		}
+	}
+	if c.QueuePollInterval <= 0 || c.QueueHeartbeatInterval <= 0 || c.QueueLeaseDuration <= 0 || c.WatcherReconcileInterval <= 0 || c.WatcherReconcileLookback <= 0 || c.SignedDownloadTTL <= 0 || c.SessionTTL <= 0 || c.LoginLockout <= 0 {
+		return fmt.Errorf("intervals, lease duration, lockout and TTLs must be positive")
+	}
+	if c.SQLiteBusyTimeoutMS < 1 || c.SQLiteReadConns < 1 || c.LoginMaxFailures < 1 || c.WatcherSettleSeconds < 0 || c.StorageRetentionDays < 0 {
+		return fmt.Errorf("invalid SQLite, login, watcher or retention bounds")
+	}
 	if c.DataDir == "" {
 		return fmt.Errorf("data_dir must not be empty")
 	}
 	if len(c.WatchRoots) == 0 {
 		return fmt.Errorf("watch_roots must contain at least one directory (or '*' to disable sandbox)")
+	}
+	if c.TransferConcurrency < 1 || c.TransferConcurrency > 65536 {
+		return fmt.Errorf("transfer_concurrency must be between 1 and 65536")
 	}
 	if c.QueueConcurrency < 1 {
 		return fmt.Errorf("queue_concurrency must be >= 1")
@@ -243,55 +306,4 @@ func (c Config) EnsureDirs() error {
 		}
 	}
 	return nil
-}
-
-func setStr(key string, dst *string) {
-	if v, ok := os.LookupEnv(key); ok {
-		*dst = strings.TrimSpace(v)
-	}
-}
-
-func setList(key string, dst *[]string) {
-	if v, ok := os.LookupEnv(key); ok {
-		parts := strings.Split(v, ",")
-		out := make([]string, 0, len(parts))
-		for _, p := range parts {
-			if trimmed := strings.TrimSpace(p); trimmed != "" {
-				out = append(out, trimmed)
-			}
-		}
-		*dst = out
-	}
-}
-
-func setBool(key string, dst *bool) {
-	if v, ok := os.LookupEnv(key); ok {
-		if parsed, err := strconv.ParseBool(strings.TrimSpace(v)); err == nil {
-			*dst = parsed
-		}
-	}
-}
-
-func setInt(key string, dst *int) {
-	if v, ok := os.LookupEnv(key); ok {
-		if parsed, err := strconv.Atoi(strings.TrimSpace(v)); err == nil {
-			*dst = parsed
-		}
-	}
-}
-
-func setInt64(key string, dst *int64) {
-	if v, ok := os.LookupEnv(key); ok {
-		if parsed, err := strconv.ParseInt(strings.TrimSpace(v), 10, 64); err == nil {
-			*dst = parsed
-		}
-	}
-}
-
-func setDur(key string, dst *time.Duration) {
-	if v, ok := os.LookupEnv(key); ok {
-		if parsed, err := time.ParseDuration(strings.TrimSpace(v)); err == nil {
-			*dst = parsed
-		}
-	}
 }

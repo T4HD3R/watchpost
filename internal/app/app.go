@@ -287,6 +287,11 @@ func (a *App) Run(ctx context.Context) error {
 		IdleTimeout:       120 * time.Second,
 	}
 
+	listener, listenErr := net.Listen("tcp", a.Config.HTTPAddr)
+	if listenErr != nil {
+		_ = a.Store.Close()
+		return fmt.Errorf("listen: %w", listenErr)
+	}
 	var wg sync.WaitGroup
 	errCh := make(chan error, 5)
 
@@ -315,7 +320,7 @@ func (a *App) Run(ctx context.Context) error {
 			"watch_roots", a.Sandbox.Roots(),
 			"environment", a.Config.Environment,
 		)
-		if err := httpSrv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		if err := httpSrv.Serve(listener); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			errCh <- fmt.Errorf("http server: %w", err)
 		}
 	}()
@@ -332,7 +337,13 @@ func (a *App) Run(ctx context.Context) error {
 	cancelRun()
 	shutdownCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 20*time.Second)
 	defer cancel()
-	_ = httpSrv.Shutdown(shutdownCtx)
+	if err := httpSrv.Shutdown(shutdownCtx); err != nil {
+		a.Logger.Warn("HTTP drain exceeded deadline; closing connections")
+		_ = httpSrv.Close()
+		if runErr == nil {
+			runErr = fmt.Errorf("drain HTTP: %w", err)
+		}
+	}
 	wg.Wait()
 	_ = a.Store.Close()
 	return runErr

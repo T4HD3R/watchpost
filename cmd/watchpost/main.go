@@ -2,10 +2,16 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"flag"
 	"fmt"
+	"github.com/T4HD3R/watchpost/internal/operations"
+	"io"
+	"log/slog"
 	"os"
 	"os/signal"
+	"reflect"
+	"slices"
 	"strings"
 	"syscall"
 	_ "time/tzdata"
@@ -24,15 +30,35 @@ func main() {
 		return
 	}
 	switch os.Args[1] {
+	case "config", "doctor", "status", "backup", "restore", "share", "mcp":
+		os.Exit(runOps(os.Args[1:], os.Stdout, os.Stderr))
 	case "serve":
-		runServe(os.Args[2:])
+		args, j := without(os.Args[2:], "--json")
+		args, plan := without(args, "--dry-run")
+		if plan {
+			cfg, e := parseConfigFlags(args)
+			if e != nil {
+				exitError(e, 2, j)
+			}
+			emit(map[string]any{"operation": "serve", "applied": false, "addr": cfg.HTTPAddr}, j)
+			return
+		}
+		if j {
+			_ = os.Setenv("WATCHPOST_LOG_FORMAT", "json")
+		}
+		runServe(args)
 	case "check":
-		runCheck(os.Args[2:])
+		args, j := without(os.Args[2:], "--json")
+		args, preview := without(args, "--dry-run")
+		runCheck(args, j, preview)
 	case "user":
 		runUser(os.Args[2:])
 	case "openapi":
 		runOpenAPI()
 	case "version", "--version", "-v":
+		if len(os.Args) > 2 {
+			os.Exit(runOps(append([]string{"version"}, os.Args[2:]...), os.Stdout, os.Stderr))
+		}
 		fmt.Printf("watchpost %s\n", app.Version)
 	case "help", "--help", "-h":
 		printUsage()
@@ -51,24 +77,45 @@ Usage:
   watchpost check                    Validate configuration, database, and watch roots
   watchpost user create [flags]      Create an account from the command line (emergency recovery)
   watchpost openapi                  Print OpenAPI 3.1 schema JSON to stdout
-  watchpost version                  Print version information`)
+  watchpost config validate [--json]  Validate effective configuration, without opening the database
+  watchpost doctor [--json]           Inspect local configuration and filesystem without writing
+  watchpost status [--url URL]        Probe a running instance (--json)
+  watchpost backup|restore --from DIR --to NEW_DIR [--dry-run | --apply] [--json]
+  watchpost share --delivery ID [--index N] [--ttl-seconds N] [--apply] [--json]
+  watchpost mcp [--url URL] [--allow-share] [--allow-config]  Start the stdio MCP server (read-only by default)
+  watchpost version [--json]         Print version information`)
 }
 
 func loadConfigWithFlags(args []string) config.Config {
-	cfg, err := config.Load()
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "configuration error: %v\n", err)
-		os.Exit(1)
+	cfg, e := parseConfigFlags(args)
+	if e != nil {
+		fmt.Fprintln(os.Stderr, e)
+		os.Exit(2)
 	}
-	fs := flag.NewFlagSet("watchpost", flag.ExitOnError)
+	return cfg
+}
+func parseConfigFlags(args []string) (config.Config, error) {
+	cfg, err := config.LoadSources()
+	if err != nil {
+		return cfg, err
+	}
+	fs := flag.NewFlagSet("watchpost", flag.ContinueOnError)
 	addr := fs.String("addr", cfg.HTTPAddr, "HTTP listen address")
 	dataDir := fs.String("data-dir", cfg.DataDir, "Data directory for SQLite, snapshots, and keys")
 	watchRoot := fs.String("watch-root", strings.Join(cfg.WatchRoots, ","), "Comma-separated allowed watch roots (or '*')")
-	_ = fs.Parse(args)
+	if e := fs.Parse(args); e != nil {
+		return cfg, e
+	}
+	if fs.NArg() > 0 {
+		return cfg, fmt.Errorf("unexpected positional arguments")
+	}
 
 	cfg.HTTPAddr = *addr
 	cfg.DataDir = *dataDir
-	if strings.TrimSpace(*watchRoot) != "" {
+	if strings.TrimSpace(*watchRoot) == "" {
+		return cfg, fmt.Errorf("watch roots must not be empty")
+	}
+	{
 		parts := strings.Split(*watchRoot, ",")
 		roots := make([]string, 0, len(parts))
 		for _, p := range parts {
@@ -78,16 +125,62 @@ func loadConfigWithFlags(args []string) config.Config {
 		}
 		cfg.WatchRoots = roots
 	}
-	return cfg
+	return cfg, cfg.Validate()
 }
 
 func runServe(args []string) {
 	cfg := loadConfigWithFlags(args)
+	if err := cfg.Validate(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(2)
+	}
+	if err := os.MkdirAll(cfg.DataDir, 0750); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	dataLock, err := operations.LockData(cfg.DataDir)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	defer dataLock.Close()
+	level := new(slog.LevelVar)
+	setLevel(level, cfg.LogLevel)
+	var handler slog.Handler = slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: level})
+	if cfg.LogFormat == "json" {
+		handler = slog.NewJSONHandler(os.Stderr, &slog.HandlerOptions{Level: level})
+	}
+	logger := slog.New(handler)
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-
+	reload := make(chan os.Signal, 1)
+	watchReload(reload)
+	defer signal.Stop(reload)
+	go func() {
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-reload:
+				next, e := parseConfigFlags(args)
+				if e != nil {
+					logger.Warn("reload rejected", "reason", "invalid configuration")
+					continue
+				}
+				levelName := next.LogLevel
+				next.LogLevel = cfg.LogLevel
+				if !reflect.DeepEqual(next, cfg) {
+					logger.Warn("reload rejected", "reason", "non-log-level change requires restart")
+					continue
+				}
+				setLevel(level, levelName)
+				logger.Info("log level reloaded", "level", levelName)
+			}
+		}
+	}()
 	application, err := app.Build(ctx, app.BuildOptions{
 		Config: cfg,
+		Logger: logger,
 		UI:     webui.Handler(),
 	})
 	if err != nil {
@@ -116,19 +209,30 @@ func runOpenAPI() {
 	_, _ = os.Stdout.Write([]byte("\n"))
 }
 
-func runCheck(args []string) {
-	cfg := loadConfigWithFlags(args)
-	ctx := context.Background()
-	application, err := app.Build(ctx, app.BuildOptions{Config: cfg})
+func runCheck(args []string, jsonOut, preview bool) {
+	cfg, err := parseConfigFlags(args)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "FAIL: %v\n", err)
-		os.Exit(1)
+		exitError(err, 2, jsonOut)
+	}
+	if preview {
+		emit(operations.Doctor(cfg), jsonOut)
+		return
+	}
+	lock := offlineLock(cfg, jsonOut)
+	defer lock.Close()
+	ctx := context.Background()
+	application, err := app.Build(ctx, app.BuildOptions{Config: cfg, Logger: slog.New(slog.NewTextHandler(os.Stderr, nil))})
+	if err != nil {
+		exitError(err, 1, jsonOut)
 	}
 	defer func() { _ = application.Store.Close() }()
 
 	if err := application.Store.Ping(ctx); err != nil {
-		fmt.Fprintf(os.Stderr, "FAIL: database ping: %v\n", err)
-		os.Exit(1)
+		exitError(err, 1, jsonOut)
+	}
+	if jsonOut {
+		emit(map[string]any{"database": "ok", "watch_roots": application.Sandbox.Roots(), "drivers": application.Registry.RegisteredDrivers()}, true)
+		return
 	}
 	fmt.Printf("OK  database: %s\n", cfg.DBPath())
 	fmt.Printf("OK  watch_roots: %v (unrestricted=%v)\n", application.Sandbox.Roots(), application.Sandbox.Unrestricted())
@@ -146,6 +250,9 @@ func runUser(args []string) {
 		os.Exit(1)
 	}
 	fs := flag.NewFlagSet("user create", flag.ExitOnError)
+	jsonOut := fs.Bool("json", false, "Emit JSON output")
+	preview := fs.Bool("dry-run", false, "Check inputs without writing")
+	passwordStdin := fs.Bool("password-stdin", false, "Read password from stdin instead of process arguments")
 	username := fs.String("username", "", "Username")
 	email := fs.String("email", "", "Email address")
 	password := fs.String("password", "", "Password (min 8 chars)")
@@ -154,29 +261,41 @@ func runUser(args []string) {
 	_ = fs.Parse(args[1:])
 	cfg.DataDir = *dataDir
 
+	if *passwordStdin {
+		if *password != "" {
+			exitError(fmt.Errorf("choose one password input"), 2, *jsonOut)
+		}
+		b, e := io.ReadAll(io.LimitReader(os.Stdin, 1025))
+		if e != nil || len(b) > 1024 {
+			exitError(fmt.Errorf("invalid password input"), 2, *jsonOut)
+		}
+		*password = strings.TrimRight(string(b), "\r\n")
+	}
 	if *username == "" || *password == "" {
-		fmt.Fprintln(os.Stderr, "--username and --password are required")
-		os.Exit(2)
+		exitError(fmt.Errorf("--username and a password are required"), 2, *jsonOut)
 	}
 	r := domain.UserRole(*role)
 	if !r.Valid() {
-		fmt.Fprintf(os.Stderr, "invalid role %q\n", *role)
-		os.Exit(2)
+		exitError(fmt.Errorf("invalid user role"), 2, *jsonOut)
 	}
-
-	ctx := context.Background()
-	application, err := app.Build(ctx, app.BuildOptions{Config: cfg})
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "failed to open store: %v\n", err)
-		os.Exit(1)
-	}
-	defer func() { _ = application.Store.Close() }()
 
 	hash, err := security.HashPassword(*password)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "invalid password: %v\n", err)
-		os.Exit(1)
+		exitError(err, 2, *jsonOut)
 	}
+	if *preview {
+		emit(map[string]any{"operation": "user.create", "applied": false, "role": r}, *jsonOut)
+		return
+	}
+	lock := offlineLock(cfg, *jsonOut)
+	defer lock.Close()
+	ctx := context.Background()
+	application, err := app.Build(ctx, app.BuildOptions{Config: cfg, Logger: slog.New(slog.NewTextHandler(os.Stderr, nil))})
+	if err != nil {
+		exitError(fmt.Errorf("open store: %w", err), 1, *jsonOut)
+	}
+	defer func() { _ = application.Store.Close() }()
+
 	u, err := application.Store.CreateUser(ctx, domain.User{
 		Username:     *username,
 		Email:        *email,
@@ -186,8 +305,50 @@ func runUser(args []string) {
 		Enabled:      true,
 	})
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "create user failed: %v\n", err)
-		os.Exit(1)
+		exitError(fmt.Errorf("create user: %w", err), 1, *jsonOut)
+	}
+	if *jsonOut {
+		emit(map[string]any{"username": u.Username, "id": u.ID, "role": u.Role}, true)
+		return
 	}
 	fmt.Printf("Created user %s (id=%s role=%s)\n", u.Username, u.ID, u.Role)
+}
+
+func setLevel(l *slog.LevelVar, s string) {
+	if s == "warning" {
+		s = "warn"
+	}
+	var lv slog.Level
+	_ = lv.UnmarshalText([]byte(s))
+	l.Set(lv)
+}
+
+func emit(v any, j bool) {
+	e := json.NewEncoder(os.Stdout)
+	if !j {
+		e.SetIndent("", "  ")
+	}
+	_ = e.Encode(v)
+}
+func exitError(e error, n int, j bool) {
+	if j {
+		emit(map[string]any{"ok": false, "error": e.Error(), "code": n}, true)
+	} else {
+		fmt.Fprintln(os.Stderr, e)
+	}
+	os.Exit(n)
+}
+func without(args []string, key string) ([]string, bool) {
+	has := slices.Contains(args, key)
+	return slices.DeleteFunc(slices.Clone(args), func(x string) bool { return x == key }), has
+}
+func offlineLock(c config.Config, j bool) *os.File {
+	if e := os.MkdirAll(c.DataDir, 0750); e != nil {
+		exitError(e, 1, j)
+	}
+	f, e := operations.LockData(c.DataDir)
+	if e != nil {
+		exitError(e, 1, j)
+	}
+	return f
 }
