@@ -1272,5 +1272,18 @@
     "description": "可在 CI/CD 脚本或定时任务中直接上传文件并触发本规则。",
     "copyCommand": "复制 curl 命令",
     "hint": "请将 <API_KEY> 替换为「设置 → API 密钥」中创建的推送密钥。"
+  },
+  "recipient": {
+    "preview": "预览交付链接",
+    "create": "签发 15 分钟链接",
+    "open": "打开交付页",
+    "copy": "复制交付链接",
+    "warning": "任何拿到链接的人都可在 15 分钟内下载此文件。",
+    "expiry": "到期时间：{{time}}"
+  },
+  "launch": {
+    "source": "已启用：{{count}} · HTTP 上传可跳过",
+    "channel": "已配置：{{count}} 个渠道",
+    "rule": "已启用：{{count}} 条规则"
   }
 }

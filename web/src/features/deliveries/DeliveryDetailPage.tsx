@@ -38,6 +38,8 @@ import { useAuth } from "@/features/auth/AuthContext";
 import { translateErrorCode } from "@/i18n";
 import { formatBytes, formatDateTime, formatDurationMs } from "@/lib/format";
 
+import { RecipientLink } from "./RecipientLink";
+
 export function DeliveryDetailPage() {
   const { id } = useParams();
   const { t, i18n } = useTranslation();
@@ -381,6 +383,13 @@ export function DeliveryDetailPage() {
                         </Button>
                       ) : null}
                     </div>
+                    {canOperate && att.blob_sha256 && (
+                      <RecipientLink
+                        key={delivery.id + ":" + idx}
+                        delivery={delivery.id}
+                        index={idx}
+                      />
+                    )}
                   </li>
                 ))}
               </ul>

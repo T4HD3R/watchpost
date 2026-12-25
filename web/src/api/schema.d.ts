@@ -348,6 +348,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/deliveries/{id}/attachments/{index}/share": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview or issue an expiring recipient link */
+        post: operations["deliveries-attachment-share"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/deliveries/{id}/attachments/{index}/ticket": {
         parameters: {
             query?: never;
@@ -2145,6 +2162,34 @@ export interface components {
             bundle: components["schemas"]["ExportBundle"];
             dry_run?: boolean;
         };
+        ShareInputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/ShareInputBody.json
+             */
+            readonly $schema?: string;
+            /** @description Create a link; omitted or false only previews. */
+            apply?: boolean;
+            /**
+             * Format: int64
+             * @default 900
+             */
+            ttl_seconds: number;
+        };
+        ShareOutputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/ShareOutputBody.json
+             */
+            readonly $schema?: string;
+            applied: boolean;
+            /** Format: date-time */
+            expires_at: string;
+            filename: string;
+            share_url?: string;
+        };
         StartResult: {
             /**
              * Format: uri
@@ -3246,6 +3291,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Deliveries-getResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "deliveries-attachment-share": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                index: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShareInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareOutputBody"];
                 };
             };
             /** @description Error */

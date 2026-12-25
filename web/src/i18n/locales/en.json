@@ -1272,5 +1272,18 @@
     "description": "Upload a file directly to this rule from CI/CD scripts or cron jobs.",
     "copyCommand": "Copy curl command",
     "hint": "Replace <API_KEY> with an ingest-scoped API key from Settings → API keys."
+  },
+  "recipient": {
+    "preview": "Preview recipient link",
+    "create": "Issue 15-minute link",
+    "open": "Open recipient page",
+    "copy": "Copy recipient link",
+    "warning": "Anyone with this link can download this file for 15 minutes.",
+    "expiry": "Expires {{time}}"
+  },
+  "launch": {
+    "source": "{{count}} enabled · optional for HTTP ingest",
+    "channel": "{{count}} configured",
+    "rule": "{{count}} enabled"
   }
 }

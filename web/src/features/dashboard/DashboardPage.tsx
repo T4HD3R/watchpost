@@ -124,12 +124,11 @@ export function DashboardPage() {
   const enabledSources = sources.filter((s) => s.enabled);
 
   const needsOnboarding =
-    !rulesQuery.isLoading &&
-    !channelsQuery.isLoading &&
-    !sourcesQuery.isLoading &&
-    rules.length === 0 &&
-    channels.length === 0 &&
-    sources.length === 0;
+    canOperate &&
+    rulesQuery.isSuccess &&
+    channelsQuery.isSuccess &&
+    sourcesQuery.isSuccess &&
+    (rules.length === 0 || channels.length === 0);
 
   const deliveryChartData = useMemo(() => {
     const series = analytics?.delivery_series ?? [];
@@ -177,6 +176,15 @@ export function DashboardPage() {
     ];
   }, [stats?.failed, stats?.pending, stats?.retrying, stats?.succeeded, t, trackedTotal]);
 
+  const failedQuery = [
+    statsQuery,
+    analyticsQuery,
+    rulesQuery,
+    channelsQuery,
+    sourcesQuery,
+    deliveriesQuery,
+    eventsQuery,
+  ].find((query) => query.isError);
   const handleRefreshAll = () => {
     void statsQuery.refetch();
     void analyticsQuery.refetch();
@@ -208,9 +216,9 @@ export function DashboardPage() {
         }
       />
 
-      {statsQuery.isError || rulesQuery.isError || deliveriesQuery.isError ? (
+      {failedQuery ? (
         <QueryErrorPanel
-          error={statsQuery.error ?? rulesQuery.error ?? deliveriesQuery.error}
+          error={failedQuery.error}
           onRetry={handleRefreshAll}
           isRetrying={statsQuery.isFetching || rulesQuery.isFetching || deliveriesQuery.isFetching}
         />
@@ -243,19 +251,19 @@ export function DashboardPage() {
                 to: "/watch-sources",
                 icon: FolderSearch,
                 title: t("dashboard.addWatchSource"),
-                meta: `${enabledSources.length}/${sources.length}`,
+                meta: t("launch.source", { count: enabledSources.length }),
               },
               {
                 to: "/channels",
                 icon: Webhook,
                 title: t("dashboard.addChannel"),
-                meta: `${healthyChannels.length}/${channels.length}`,
+                meta: t("launch.channel", { count: channels.length }),
               },
               {
                 to: "/rules",
                 icon: GitBranch,
                 title: t("dashboard.createRule"),
-                meta: `${activeRules.length}/${rules.length}`,
+                meta: t("launch.rule", { count: activeRules.length }),
               },
             ].map((step) => {
               const Icon = step.icon;
@@ -267,7 +275,12 @@ export function DashboardPage() {
                 >
                   <span className="flex items-center gap-2.5 truncate">
                     <Icon className="size-4 shrink-0 text-primary" aria-hidden="true" />
-                    <span className="truncate">{step.title}</span>
+                    <span className="min-w-0">
+                      <span className="block truncate">{step.title}</span>
+                      <span className="block text-xs font-normal text-muted-foreground">
+                        {step.meta}
+                      </span>
+                    </span>
                   </span>
                   <ArrowRight
                     className="size-4 shrink-0 text-muted-foreground"
