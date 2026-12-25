@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   pull_request:
-    branches: [main]
+    branches: [main, develop]
 
 permissions:
   contents: read
@@ -121,11 +121,25 @@ jobs:
           mkdir -p /tmp/watchpost-ci-data /tmp/watchpost-ci-watch
           ./bin/watchpost check --data-dir /tmp/watchpost-ci-data --watch-root /tmp/watchpost-ci-watch
 
+      - name: Verify real CLI, MCP and offline recovery
+        run: node scripts/operations-smoke.mjs ./bin/watchpost
+
+      - name: Build documentation, machine index and contract
+        run: |
+          pnpm --dir docs install --frozen-lockfile
+          pnpm --dir docs openapi:sync
+          git diff --exit-code docs/public/openapi.json
+          pnpm --dir docs build
+          python3 docs/scripts/check-built-links.py
+          git diff --exit-code docs/api/error-codes.md docs/zh/api/error-codes.md
+
       - name: Install Playwright Chromium
         run: pnpm --dir web exec playwright install --with-deps chromium
 
       - name: Run Playwright smoke E2E
-        run: pnpm --dir web test:e2e
+        run: |
+          pnpm --dir web test:e2e
+          node web/e2e-docs.cjs
 
   docker:
     name: Docker image build
