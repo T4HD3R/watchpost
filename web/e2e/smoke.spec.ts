@@ -1,5 +1,6 @@
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
+import { verifyGateway } from "./gateway";
 import http from "node:http";
 import net from "node:net";
 import os from "node:os";
@@ -55,6 +56,7 @@ test.describe("Watchpost v1.0 Single-Binary True-UI Smoke E2E", () => {
   let watchDir = "";
   let sinkServer: http.Server | null = null;
   let sinkPort = 0;
+  let rehearsalFault = true;
   let wpProc: ChildProcess | null = null;
   let baseURL = "";
   const sinkRequests: CapturedSinkRequest[] = [];
@@ -81,6 +83,11 @@ test.describe("Watchpost v1.0 Single-Binary True-UI Smoke E2E", () => {
       const reqPath = new URL(req.url || "/", "http://127.0.0.1").pathname;
       sinkRequests.push({ method: req.method || "GET", path: reqPath, body });
 
+      if (reqPath === "/recovery-fixture") {
+        res.writeHead(rehearsalFault ? 503 : 200, { "content-type": "application/json" });
+        res.end(JSON.stringify({ ok: !rehearsalFault }));
+        return;
+      }
       if (reqPath.startsWith("/s3/")) {
         res.writeHead(200, { etag: '"e2e-etag"' });
         res.end();
@@ -128,6 +135,9 @@ test.describe("Watchpost v1.0 Single-Binary True-UI Smoke E2E", () => {
       },
     );
 
+    // Consume service logs during the full gallery run. A full stderr pipe stalls HTTP handlers.
+    wpProc.stdout?.resume();
+    wpProc.stderr?.resume();
     await waitForHealth(baseURL);
   });
 
@@ -161,6 +171,7 @@ test.describe("Watchpost v1.0 Single-Binary True-UI Smoke E2E", () => {
   test("Full real-UI flow: Setup -> Theme/Locale -> Templates -> WatchSource -> Channels -> Two-Stage Rule -> RuleRunModal -> Scoped Ingest Key -> Download", async ({
     page,
   }) => {
+    test.setTimeout(240000);
     const pageErrors: string[] = [];
     const consoleErrors: string[] = [];
     let allowTransientPreview400 = false;
@@ -414,9 +425,9 @@ test.describe("Watchpost v1.0 Single-Binary True-UI Smoke E2E", () => {
     expect(fs.readFileSync(downloadedPath!, "utf8").trim()).toBe("k,v\ne2e,100");
 
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.getByRole("button", { name: "签发链接",exact:true }).first().click();
+    await page.getByRole("button", { name: "签发链接", exact: true }).first().click();
     await expect(page.getByRole("dialog")).toBeVisible();
-    await page.getByRole("dialog").getByRole("button",{name:"签发链接",exact:true}).click();
+    await page.getByRole("dialog").getByRole("button", { name: "签发链接", exact: true }).click();
     const recipientPath = await page
       .getByRole("link", { name: "打开交付页" })
       .first()
@@ -424,7 +435,9 @@ test.describe("Watchpost v1.0 Single-Binary True-UI Smoke E2E", () => {
     expect(recipientPath).toBeTruthy();
     const recipient = await page.context().newPage();
     await recipient.goto(new URL(recipientPath!, baseURL).href);
-    await expect(recipient.getByRole("heading", { name: "e2e-artifact.csv",level:1 })).toBeVisible();
+    await expect(
+      recipient.getByRole("heading", { name: "e2e-artifact.csv", level: 1 }),
+    ).toBeVisible();
     for (const colorScheme of ["light", "dark"] as const) {
       await recipient.emulateMedia({ colorScheme });
       await expect(recipient.locator("a[download]").first()).toBeVisible();
@@ -533,6 +546,16 @@ test.describe("Watchpost v1.0 Single-Binary True-UI Smoke E2E", () => {
     );
     expect(Buffer.concat(pieces).equals(body)).toBe(true);
 
+    await verifyGateway(
+      page,
+      baseURL,
+      operator!,
+      ruleId,
+      "http://127.0.0.1:" + sinkPort + "/recovery-fixture",
+      () => {
+        rehearsalFault = false;
+      },
+    );
     // 11. Assert 0 uncaught JS errors and 0 console errors
     expect(pageErrors).toEqual([]);
     expect(consoleErrors).toEqual([]);

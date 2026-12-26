@@ -1,3 +1,4 @@
+import { Diagnosis } from "@/features/operations/Controls";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertCircle,
@@ -180,6 +181,7 @@ export function DeliveryDetailPage() {
 
   return (
     <div className="flex flex-col gap-6">
+      {(delivery.status === "failed" || delivery.last_error_code) && <Diagnosis id={delivery.id} />}
       <PageHeader
         title={plan?.rule_name || delivery.id}
         subtitle={`${delivery.channel_name} · ${t(`drivers.${delivery.channel_driver}`, { defaultValue: delivery.channel_driver })}`}

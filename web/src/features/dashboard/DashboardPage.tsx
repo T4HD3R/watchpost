@@ -1,3 +1,4 @@
+import { FirstTransfer } from "@/features/operations/Controls";
 import { useQuery } from "@tanstack/react-query";
 import {
   Activity,
@@ -237,6 +238,7 @@ export function DashboardPage() {
         </Alert>
       ) : null}
 
+      {canOperate && <FirstTransfer />}
       {needsOnboarding ? (
         <section className="rounded-xl border border-border bg-card p-5">
           <div className="mb-4">

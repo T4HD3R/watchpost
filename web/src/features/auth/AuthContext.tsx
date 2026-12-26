@@ -25,6 +25,7 @@ export interface SystemMeta {
   product: string;
   version: string;
   environment: string;
+  recipient_origin?: string;
   dry_run: boolean;
   sandbox_unrestricted: boolean;
   watch_roots: string[];

@@ -1,3 +1,4 @@
+import { BulkOperations } from "@/features/operations/Controls";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, Ban, BarChart3, RefreshCw, RotateCcw, Send } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -42,6 +43,8 @@ const PAGE_SIZE = 25;
 export function DeliveriesPage() {
   const { t, i18n } = useTranslation();
   const { canOperate } = useAuth();
+  const [errorCode, setErrorCode] = useState("");
+  const [picked, setPicked] = useState<string[]>([]);
   const { pushToast } = useToast();
   const queryClient = useQueryClient();
   const viewNavigate = useViewNavigate();
@@ -75,7 +78,7 @@ export function DeliveriesPage() {
   });
 
   const deliveriesQuery = useQuery({
-    queryKey: ["deliveries", status, ruleId, debouncedQuery, offset],
+    queryKey: ["deliveries", status, ruleId, debouncedQuery, offset, errorCode],
     queryFn: async () =>
       unwrap(
         await api.GET("/api/v1/deliveries", {
@@ -84,6 +87,7 @@ export function DeliveriesPage() {
               status: status === "all" ? undefined : status,
               rule_id: ruleId || undefined,
               q: debouncedQuery || undefined,
+              error_code: errorCode || undefined,
               limit: PAGE_SIZE,
               offset,
             },
@@ -157,6 +161,19 @@ export function DeliveriesPage() {
 
   return (
     <div className="flex flex-col gap-6">
+      {canOperate && (
+        <BulkOperations
+          key={picked.join(",")}
+          ids={picked}
+          code={errorCode}
+          setCode={(c) => {
+            setErrorCode(c);
+            setPicked([]);
+            setOffset(0);
+          }}
+          clear={() => setPicked([])}
+        />
+      )}
       <PageHeader
         title={t("deliveries.title")}
         subtitle={t("deliveries.subtitle")}
@@ -303,6 +320,7 @@ export function DeliveriesPage() {
           <Table>
             <TableHeader>
               <TableRow>
+                {canOperate && <TableHead>{t("ops.selection")}</TableHead>}
                 <TableHead>{t("deliveries.colId")}</TableHead>
                 <TableHead>{t("deliveries.colRuleChannel")}</TableHead>
                 <TableHead>{t("deliveries.colStatus")}</TableHead>
@@ -314,6 +332,20 @@ export function DeliveriesPage() {
             <TableBody>
               {items.map((dlv) => (
                 <TableRow key={dlv.id}>
+                  {canOperate && (
+                    <TableCell>
+                      <input
+                        aria-label={t("ops.select", { id: dlv.id })}
+                        type="checkbox"
+                        checked={picked.includes(dlv.id)}
+                        onChange={(e) =>
+                          setPicked((p) =>
+                            e.target.checked ? [...p, dlv.id] : p.filter((id) => id !== dlv.id),
+                          )
+                        }
+                      />
+                    </TableCell>
+                  )}
                   <TableCell>
                     <Link
                       to={`/deliveries/${dlv.id}`}

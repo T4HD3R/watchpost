@@ -1,3 +1,4 @@
+import { ProbeRule } from "@/features/operations/Controls";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Copy, GitBranch, Pencil, Play, Plus, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -283,6 +284,7 @@ export function RulesPage() {
                       </div>
                     </TableCell>
                     <TableCell className="whitespace-normal">
+                      {rule.auto_paused_at && rule.id && canOperate && <ProbeRule id={rule.id} />}
                       {rule.auto_paused_at ? (
                         <Badge variant="warning">
                           <AlertTriangle aria-hidden="true" />

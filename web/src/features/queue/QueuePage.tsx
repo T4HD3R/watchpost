@@ -1,3 +1,4 @@
+import { BulkOperations } from "@/features/operations/Controls";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Activity,
@@ -43,6 +44,8 @@ import { formatDateTime, formatNumber, formatRelativeTime } from "@/lib/format";
 export function QueuePage() {
   const { t, i18n } = useTranslation();
   const { canOperate } = useAuth();
+  const [errorCode, setErrorCode] = useState("");
+  const [picked, setPicked] = useState<string[]>([]);
   const { pushToast } = useToast();
   const queryClient = useQueryClient();
   const locale = i18n.language;
@@ -79,33 +82,39 @@ export function QueuePage() {
   }
 
   const runningQuery = useQuery({
-    queryKey: ["deliveries", "queue-running"],
+    queryKey: ["deliveries", "queue-running", errorCode],
     queryFn: async () =>
       unwrap(
         await api.GET("/api/v1/deliveries", {
-          params: { query: { status: "running", limit: 50, offset: 0 } },
+          params: {
+            query: { status: "running", error_code: errorCode || undefined, limit: 50, offset: 0 },
+          },
         }),
       ),
     refetchInterval: pollingEnabled ? 5_000 : false,
   });
 
   const pendingQuery = useQuery({
-    queryKey: ["deliveries", "queue-pending"],
+    queryKey: ["deliveries", "queue-pending", errorCode],
     queryFn: async () =>
       unwrap(
         await api.GET("/api/v1/deliveries", {
-          params: { query: { status: "pending", limit: 50, offset: 0 } },
+          params: {
+            query: { status: "pending", error_code: errorCode || undefined, limit: 50, offset: 0 },
+          },
         }),
       ),
     refetchInterval: pollingEnabled ? 5_000 : false,
   });
 
   const stagedQuery = useQuery({
-    queryKey: ["deliveries", "queue-staged"],
+    queryKey: ["deliveries", "queue-staged", errorCode],
     queryFn: async () =>
       unwrap(
         await api.GET("/api/v1/deliveries", {
-          params: { query: { status: "staged", limit: 50, offset: 0 } },
+          params: {
+            query: { status: "staged", error_code: errorCode || undefined, limit: 50, offset: 0 },
+          },
         }),
       ),
     refetchInterval: pollingEnabled ? 5_000 : false,
@@ -176,6 +185,18 @@ export function QueuePage() {
 
   return (
     <div className="flex flex-col gap-6">
+      {canOperate && (
+        <BulkOperations
+          key={picked.join(",")}
+          ids={picked}
+          code={errorCode}
+          setCode={(c) => {
+            setErrorCode(c);
+            setPicked([]);
+          }}
+          clear={() => setPicked([])}
+        />
+      )}
       <PageHeader
         title={t("queue.title")}
         subtitle={t("queue.subtitle")}
@@ -363,6 +384,7 @@ export function QueuePage() {
           <Table>
             <TableHeader>
               <TableRow>
+                {canOperate && <TableHead>{t("ops.selection")}</TableHead>}
                 <TableHead>{t("deliveries.colRuleChannel")}</TableHead>
                 <TableHead>{t("deliveries.colStatus")}</TableHead>
                 <TableHead>{t("queue.leaseOwner")}</TableHead>
@@ -376,6 +398,20 @@ export function QueuePage() {
             <TableBody>
               {activeItems.map((dlv) => (
                 <TableRow key={dlv.id}>
+                  {canOperate && (
+                    <TableCell>
+                      <input
+                        aria-label={t("ops.select", { id: dlv.id })}
+                        type="checkbox"
+                        checked={picked.includes(dlv.id)}
+                        onChange={(e) =>
+                          setPicked((p) =>
+                            e.target.checked ? [...p, dlv.id] : p.filter((id) => id !== dlv.id),
+                          )
+                        }
+                      />
+                    </TableCell>
+                  )}
                   <TableCell className="whitespace-normal">
                     <Link
                       to={`/deliveries/${dlv.id}`}

@@ -2,6 +2,7 @@ import { useRef, useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { FileUp, Link2, ShieldCheck } from "lucide-react";
+import { useAuth } from "@/features/auth/AuthContext";
 import { Button } from "@/components/ui/button";
 import {
   Drawer,
@@ -40,6 +41,8 @@ export function ShareDrawer({
     [progress, setProgress] = useState(0),
     [err, setErr] = useState(""),
     [result, setResult] = useState<LinkResult | null>(null);
+  const { meta } = useAuth();
+  const [customTTL, setCustomTTL] = useState(false);
   const stop = useRef<AbortController | null>(null);
   useEffect(() => () => stop.current?.abort(), []);
   const url = result?.share_url ? new URL(result.share_url, window.location.origin).href : "",
@@ -170,15 +173,31 @@ export function ShareDrawer({
                     {t("shares.validity")}
                     <select
                       className={input}
-                      value={ttl}
-                      onChange={(e) => setTTL(Number(e.target.value))}
+                      value={customTTL ? "custom" : ttl}
+                      onChange={(e) => {
+                        setCustomTTL(e.target.value === "custom");
+                        if (e.target.value !== "custom") setTTL(Number(e.target.value));
+                      }}
                     >
                       {[900, 3600, 86400, 604800].map((n, i) => (
                         <option value={n} key={n}>
                           {t("shares.ttl" + i)}
                         </option>
                       ))}
+                      <option value="custom">{t("shares.customTTL")}</option>
                     </select>
+                    {customTTL && (
+                      <input
+                        type="number"
+                        aria-label={t("shares.seconds")}
+                        min={60}
+                        max={604800}
+                        required
+                        className={input}
+                        value={ttl}
+                        onChange={(e) => setTTL(Number(e.target.value))}
+                      />
+                    )}
                   </label>
                   <label className="text-sm">
                     {t("shares.cap")}
@@ -230,7 +249,15 @@ export function ShareDrawer({
                   {t("shares.notify")}
                 </label>
                 <p className="break-all text-xs text-muted-foreground">
-                  {t("shares.previewOrigin")}
+                  {meta?.recipient_origin ? (
+                    <>
+                      <span>{t("shares.preview")}</span>
+                      <br />
+                      <code>{meta.recipient_origin}/share/…</code>
+                    </>
+                  ) : (
+                    t("shares.previewOrigin")
+                  )}
                 </p>
               </fieldset>
               {busy && (

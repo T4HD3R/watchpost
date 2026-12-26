@@ -1,3 +1,4 @@
+import { AgentAccess } from "./AgentAccess";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -21,6 +22,7 @@ import { BackupSection } from "./BackupSection";
 import { OidcProvidersSection } from "./OidcProvidersSection";
 
 type SettingsTab =
+  | "agent"
   | "general"
   | "branding"
   | "notifications"
@@ -177,6 +179,7 @@ export function SettingsPage() {
     const base: { value: SettingsTab; label: string }[] = [
       { value: "general", label: t("settings.tabs.general") },
       { value: "branding", label: t("settings.tabs.branding") },
+      { value: "agent", label: t("ops.agent") },
     ];
     if (isAdmin) {
       base.push(
@@ -224,6 +227,7 @@ export function SettingsPage() {
 
       <SegmentedTabs options={tabs} value={tab} onChange={setTab} ariaLabel={t("settings.title")} />
 
+      {tab === "agent" && <AgentAccess />}
       {tab === "general" ? (
         <div className="flex max-w-2xl flex-col gap-5">
           {isAdmin ? (
