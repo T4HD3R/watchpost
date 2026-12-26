@@ -980,6 +980,14 @@ func (s *Store) ListFileEventsSearch(ctx context.Context, onlyUnmatched bool, q 
 }
 
 func (s *Store) RecordAudit(ctx context.Context, actor, action, entityType, entityID string, detail map[string]any) error {
+	if via := domain.ClientSource(ctx); via != "" {
+		m := make(map[string]any, len(detail)+1)
+		for k, v := range detail {
+			m[k] = v
+		}
+		m["via"] = via
+		detail = m
+	}
 	_, err := s.writeDB.ExecContext(ctx, `
 		INSERT INTO audit_logs (id, actor, action, entity_type, entity_id, detail_json, created_at)
 		VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -1245,7 +1253,7 @@ func (s *Store) PruneOldRecords(ctx context.Context, retentionDays int) (int64, 
 		n, _ := res.RowsAffected()
 		total += n
 	}
-	if res, err := s.writeDB.ExecContext(ctx, `DELETE FROM signed_downloads WHERE expires_at < ?`, nowStr); err == nil {
+	if res, err := s.writeDB.ExecContext(ctx, `DELETE FROM signed_downloads WHERE expires_at < ? OR (expires_at < ? AND COALESCE(json_array_length(bundle_manifest_json),0)=0)`, cutoff, nowStr); err == nil {
 		n, _ := res.RowsAffected()
 		total += n
 	}

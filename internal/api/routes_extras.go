@@ -712,111 +712,7 @@ func (s *Server) registerExportImportRoutes() {
 	}, func(ctx context.Context, _ *struct{}) (*struct {
 		Body ExportBundle
 	}, error) {
-		sources, err := s.deps.Store.ListWatchSources(ctx)
-		if err != nil {
-			return nil, mapError(err)
-		}
-		chs, err := s.deps.Store.ListChannels(ctx, "")
-		if err != nil {
-			return nil, mapError(err)
-		}
-		tpls, err := s.deps.Store.ListTemplates(ctx, "")
-		if err != nil {
-			return nil, mapError(err)
-		}
-		rules, err := s.deps.Store.ListRules(ctx, "", false)
-		if err != nil {
-			return nil, mapError(err)
-		}
-
-		wsNameByID := make(map[string]string, len(sources))
-		for _, src := range sources {
-			wsNameByID[src.ID] = src.Name
-		}
-		chNameByID := make(map[string]string, len(chs))
-		for i := range chs {
-			chNameByID[chs[i].ID] = chs[i].Name
-			chs[i].Config = security.RedactConfig(chs[i].Config, s.deps.Registry.SecretFields(chs[i].Driver))
-		}
-		tplKeyByID := make(map[string]string, len(tpls))
-		exportedTpls := make([]domain.ContentTemplate, 0, len(tpls))
-		for _, t := range tpls {
-			tplKeyByID[t.ID] = t.Key
-			// Export all custom templates plus any builtin template modified by operators.
-			if !t.IsBuiltin || t.Version > 1 {
-				exportedTpls = append(exportedTpls, t)
-			}
-		}
-
-		exportedRules := make([]ExportRule, 0, len(rules))
-		for _, r := range rules {
-			er := ExportRule{
-				Name:               r.Name,
-				Description:        r.Description,
-				Enabled:            r.Enabled,
-				TriggerKind:        r.TriggerKind,
-				PathPattern:        r.PathPattern,
-				CronExpression:     r.CronExpression,
-				Timezone:           r.Timezone,
-				Variables:          r.Variables,
-				Priority:           r.Priority,
-				AutoPauseEnabled:   r.AutoPauseEnabled,
-				AutoPauseThreshold: r.AutoPauseThreshold,
-				Actions:            make([]ExportRuleAction, 0, len(r.Actions)),
-			}
-			if r.WatchSourceID != nil {
-				er.WatchSourceName = wsNameByID[*r.WatchSourceID]
-			}
-			for _, a := range r.Actions {
-				ea := ExportRuleAction{
-					Position:        a.Position,
-					Name:            a.Name,
-					Enabled:         a.Enabled,
-					ChannelName:     chNameByID[a.ChannelID],
-					TargetConfig:    a.TargetConfig,
-					AttachmentRules: a.AttachmentRules,
-					RetryPolicy:     a.RetryPolicy,
-				}
-				if a.FallbackChannelID != nil {
-					ea.FallbackChannelName = chNameByID[*a.FallbackChannelID]
-				}
-				if a.TemplateID != nil {
-					ea.TemplateKey = tplKeyByID[*a.TemplateID]
-				}
-				er.Actions = append(er.Actions, ea)
-			}
-			exportedRules = append(exportedRules, er)
-		}
-
-		var settings ExportSettings
-		if brand, ok, err := s.deps.Store.GetAppSetting(ctx, "brand"); err == nil && ok {
-			settings.Branding = brand
-		}
-		if s.deps.Notify != nil {
-			if nCfg, err := s.deps.Notify.GetSettings(ctx); err == nil {
-				settings.Notifications = &nCfg
-			}
-		}
-
-		_ = s.deps.Store.RecordAudit(ctx, principalFromCtx(ctx).Username, "settings.export", "settings", "bundle", map[string]any{
-			"watch_sources": len(sources),
-			"channels":      len(chs),
-			"templates":     len(exportedTpls),
-			"rules":         len(exportedRules),
-		})
-
-		return &struct{ Body ExportBundle }{
-			Body: ExportBundle{
-				SchemaVersion: 1,
-				Version:       s.deps.Version,
-				ExportedAt:    s.deps.Store.Clock().Now(),
-				WatchSources:  sources,
-				Channels:      chs,
-				Templates:     exportedTpls,
-				Rules:         exportedRules,
-				Settings:      settings,
-			},
-		}, nil
+		return s.readExport(ctx, true)
 	})
 
 	huma.Register(s.huma, huma.Operation{
@@ -841,7 +737,119 @@ func (s *Server) registerExportImportRoutes() {
 	})
 }
 
+func (s *Server) readExport(ctx context.Context, includeSettings bool) (*struct{ Body ExportBundle }, error) {
+	sources, err := s.deps.Store.ListWatchSources(ctx)
+	if err != nil {
+		return nil, mapError(err)
+	}
+	chs, err := s.deps.Store.ListChannels(ctx, "")
+	if err != nil {
+		return nil, mapError(err)
+	}
+	tpls, err := s.deps.Store.ListTemplates(ctx, "")
+	if err != nil {
+		return nil, mapError(err)
+	}
+	rules, err := s.deps.Store.ListRules(ctx, "", false)
+	if err != nil {
+		return nil, mapError(err)
+	}
+
+	wsNameByID := make(map[string]string, len(sources))
+	for _, src := range sources {
+		wsNameByID[src.ID] = src.Name
+	}
+	chNameByID := make(map[string]string, len(chs))
+	for i := range chs {
+		chNameByID[chs[i].ID] = chs[i].Name
+		chs[i].Config = security.RedactConfig(chs[i].Config, s.deps.Registry.SecretFields(chs[i].Driver))
+	}
+	tplKeyByID := make(map[string]string, len(tpls))
+	exportedTpls := make([]domain.ContentTemplate, 0, len(tpls))
+	for _, t := range tpls {
+		tplKeyByID[t.ID] = t.Key
+		// Export all custom templates plus any builtin template modified by operators.
+		if !t.IsBuiltin || t.Version > 1 {
+			exportedTpls = append(exportedTpls, t)
+		}
+	}
+
+	exportedRules := make([]ExportRule, 0, len(rules))
+	for _, r := range rules {
+		er := ExportRule{
+			Name:               r.Name,
+			Description:        r.Description,
+			Enabled:            r.Enabled,
+			TriggerKind:        r.TriggerKind,
+			PathPattern:        r.PathPattern,
+			CronExpression:     r.CronExpression,
+			Timezone:           r.Timezone,
+			Variables:          r.Variables,
+			Priority:           r.Priority,
+			AutoPauseEnabled:   r.AutoPauseEnabled,
+			AutoPauseThreshold: r.AutoPauseThreshold,
+			Actions:            make([]ExportRuleAction, 0, len(r.Actions)),
+		}
+		if r.WatchSourceID != nil {
+			er.WatchSourceName = wsNameByID[*r.WatchSourceID]
+		}
+		for _, a := range r.Actions {
+			ea := ExportRuleAction{
+				Position:        a.Position,
+				Name:            a.Name,
+				Enabled:         a.Enabled,
+				ChannelName:     chNameByID[a.ChannelID],
+				TargetConfig:    a.TargetConfig,
+				AttachmentRules: a.AttachmentRules,
+				RetryPolicy:     a.RetryPolicy,
+			}
+			if a.FallbackChannelID != nil {
+				ea.FallbackChannelName = chNameByID[*a.FallbackChannelID]
+			}
+			if a.TemplateID != nil {
+				ea.TemplateKey = tplKeyByID[*a.TemplateID]
+			}
+			er.Actions = append(er.Actions, ea)
+		}
+		exportedRules = append(exportedRules, er)
+	}
+
+	var settings ExportSettings
+	if includeSettings {
+		if brand, ok, err := s.deps.Store.GetAppSetting(ctx, "brand"); err == nil && ok {
+			settings.Branding = brand
+		}
+		if s.deps.Notify != nil {
+			if nCfg, err := s.deps.Notify.GetSettings(ctx); err == nil {
+				settings.Notifications = &nCfg
+			}
+		}
+
+		_ = s.deps.Store.RecordAudit(ctx, principalFromCtx(ctx).Username, "settings.export", "settings", "bundle", map[string]any{
+			"watch_sources": len(sources),
+			"channels":      len(chs),
+			"templates":     len(exportedTpls),
+			"rules":         len(exportedRules),
+		})
+
+	}
+	return &struct{ Body ExportBundle }{
+		Body: ExportBundle{
+			SchemaVersion: 1,
+			Version:       s.deps.Version,
+			ExportedAt:    s.deps.Store.Clock().Now(),
+			WatchSources:  sources,
+			Channels:      chs,
+			Templates:     exportedTpls,
+			Rules:         exportedRules,
+			Settings:      settings,
+		},
+	}, nil
+}
 func (s *Server) applyImportBundle(ctx context.Context, bundle ExportBundle, dryRun bool, actor string) (ImportSummary, error) {
+	return s.applyImportBundleGuard(ctx, bundle, dryRun, actor, nil)
+}
+func (s *Server) applyImportBundleGuard(ctx context.Context, bundle ExportBundle, dryRun bool, actor string, revision *int64) (ImportSummary, error) {
 	if bundle.SchemaVersion != 0 && bundle.SchemaVersion != 1 {
 		return ImportSummary{}, domain.ValidationError("unsupported export bundle schema_version", map[string]any{"schema_version": bundle.SchemaVersion})
 	}
@@ -879,6 +887,7 @@ func (s *Server) applyImportBundle(ctx context.Context, bundle ExportBundle, dry
 	}
 
 	var txReq store.ImportTxRequest
+	txReq.ExpectedRevision = revision
 
 	// 1. Validate watch sources against PathSandbox before touching SQLite.
 	for _, src := range bundle.WatchSources {

@@ -1,0 +1,17 @@
+groups:
+  - name: watchpost-delivery
+    rules:
+      - alert: WatchpostUnreachable
+        expr: up{job="watchpost"} == 0
+        for: 5m
+        labels: { severity: warning }
+        annotations: { summary: "Watchpost scrape failed; verify readiness and scrape credentials." }
+      - alert: WatchpostTransferPressure
+        expr: increase(watchpost_transfers_rejected_total[5m]) > 0
+        for: 5m
+        labels: { severity: warning }
+        annotations: { summary: "Transfer slots are busy; inspect active transfers and client retry behavior." }
+      - alert: WatchpostRuleAutoPaused
+        expr: increase(watchpost_rule_auto_pauses_total[10m]) > 0
+        labels: { severity: warning }
+        annotations: { summary: "A rule paused following failures; diagnose a failed delivery before probing." }

@@ -409,6 +409,7 @@ func RequiredRole(method, path string) domain.UserRole {
 		"/settings/notifications",
 		"/settings/oidc-providers",
 		"/settings/import",
+		"/gitops",
 		"/settings/export",
 	}
 	for _, prefix := range adminPrefixes {

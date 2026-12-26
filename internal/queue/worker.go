@@ -349,6 +349,13 @@ type pipelineOutcome struct {
 
 func (w *WorkerPool) runPipeline(ctx context.Context, dlv domain.Delivery, attemptNum int) (pipelineOutcome, domain.Channel, error) {
 	var out pipelineOutcome
+	if dlv.DryRun && dlv.RuleID == nil && dlv.ChannelID == nil && strings.HasPrefix(dlv.IdempotencyKey, "local-rehearsal:") {
+		out.attachments = dlv.Attachments
+		out.dryRun = true
+		out.renderedBody = "Local rehearsal: retained sample is ready for a recipient link."
+		out.sendRes = channels.SendResult{RequestPreview: "Local rehearsal (no network request)", ResponseSummary: map[string]any{"dry_run": true, "external_send": false}}
+		return out, domain.Channel{Name: "Local rehearsal", Category: domain.CategoryWebhook, Driver: domain.DriverWebhook}, nil
+	}
 
 	ch, drv, decCfg, err := w.opts.Registry.ResolveForAttempt(ctx, dlv.Plan, attemptNum)
 	if err != nil {

@@ -185,6 +185,7 @@ func TestV1GatewayEndToEndSuite(t *testing.T) {
 		t.Fatalf("setup failed: %d %s", setupRes.StatusCode, setupRes.Body)
 	}
 	adminToken := setupRes.JSON["token"].(string)
+	t.Run("gitops and operations", func(t *testing.T) { verifyGitOps(t, ctx, apiSrv.URL, adminToken, watchDir) })
 	t.Run("resumable upload", func(t *testing.T) { verifyResumable(t, ctx, apiSrv.URL, adminToken) })
 	t.Run("share lifecycle", func(t *testing.T) { verifyShareLifecycle(t, ctx, apiSrv.URL, adminToken) })
 
@@ -827,6 +828,17 @@ func TestV1GatewayEndToEndSuite(t *testing.T) {
 	}
 	r2, _ := http.NewRequestWithContext(ctx, http.MethodGet, apiSrv.URL+"/d/"+rangeCapTok, nil)
 	r2.Header.Set("Range", "bytes=5-9")
+	deny, e := http.DefaultClient.Do(r2)
+	if e != nil {
+		t.Fatal(e)
+	}
+	_ = deny.Body.Close()
+	if deny.StatusCode != http.StatusGone {
+		t.Fatal("capped share needs the transfer lease for continuation")
+	}
+	for _, cookie := range resp1.Cookies() {
+		r2.AddCookie(cookie)
+	}
 	resp2, _ := http.DefaultClient.Do(r2)
 	_ = resp2.Body.Close()
 	if resp2.StatusCode != http.StatusPartialContent {

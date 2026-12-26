@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"strconv"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
@@ -16,6 +17,7 @@ import (
 
 // Metrics owns an isolated Prometheus registry and Watchpost's custom delivery & queue metrics.
 type Metrics struct {
+	liveTransfers     atomic.Int64
 	Registry          *prometheus.Registry
 	activeTransfers   prometheus.Gauge
 	rejectedTransfers prometheus.Counter
@@ -199,15 +201,24 @@ func (c *queueStatsCollector) Collect(ch chan<- prometheus.Metric) {
 func (m *Metrics) EnterTransfer() {
 	if m != nil {
 		m.activeTransfers.Inc()
+		m.liveTransfers.Add(1)
 	}
 }
 func (m *Metrics) LeaveTransfer() {
 	if m != nil {
 		m.activeTransfers.Dec()
+		m.liveTransfers.Add(-1)
 	}
 }
 func (m *Metrics) RejectTransfer() {
 	if m != nil {
 		m.rejectedTransfers.Inc()
 	}
+}
+
+func (m *Metrics) ActiveTransfers() int64 {
+	if m == nil {
+		return 0
+	}
+	return m.liveTransfers.Load()
 }

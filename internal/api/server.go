@@ -95,6 +95,11 @@ func NewServer(deps Dependencies) *Server {
 	}
 	r := chi.NewRouter()
 	r.Use(requestIDMiddleware)
+	r.Use(func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			next.ServeHTTP(w, r.WithContext(domain.WithClientSource(r.Context(), r.Header.Get("X-Watchpost-Client"))))
+		})
+	})
 	r.Use(middleware.Recoverer)
 	r.Use(clientIPMiddleware(deps.Auth))
 	r.Use(corsMiddleware(deps.Config.CORSOrigins))
@@ -158,6 +163,10 @@ func NewServer(deps Dependencies) *Server {
 	s.registerOIDCRoutes()
 	s.registerResourceRoutes()
 	s.registerExtraRoutes()
+	s.registerGitOps()
+	s.registerRecovery()
+	s.registerRuleEnabled()
+	s.registerSample()
 	s.registerGatewayRoutes()
 
 	if deps.UI != nil {

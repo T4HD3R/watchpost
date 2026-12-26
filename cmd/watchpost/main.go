@@ -33,6 +33,8 @@ func main() {
 		return
 	}
 	switch os.Args[1] {
+	case "login", "logout", "whoami", "rules", "channels", "deliveries", "shares", "events", "audit", "storage", "keys", "queue", "sources", "templates", "diff", "apply", "export", "skill":
+		os.Exit(runCatalog(os.Args[1:], os.Stdout, os.Stderr))
 	case "push", "quick-share":
 		os.Exit(transferCLI(os.Args[1:], os.Stdout, os.Stderr))
 	case "config", "doctor", "status", "backup", "restore", "share", "mcp":
@@ -75,6 +77,9 @@ func main() {
 }
 
 func printUsage() {
+	fmt.Println("Agent and operator commands: login, logout, whoami, push, quick-share, shares, rules, channels, deliveries, events, audit, storage, keys, diff, apply, export, skill, mcp")
+	fmt.Println("Examples: watchpost skill ops | watchpost rules list --json | watchpost push ./artifact.tar --rule RULE_ID --dry-run | watchpost diff -f desired.yaml --json")
+
 	fmt.Println(`Watchpost — Self-hosted File & Artifact Delivery Gateway
 
 Usage:

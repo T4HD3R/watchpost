@@ -29,9 +29,10 @@ func runOps(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet(op, flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	jsonOut := fs.Bool("json", false, "Emit a stable JSON envelope")
-	var apply, dry, allow, edit bool
+	var apply, dry, allow, edit, quick bool
 	var from, to, url, dir, delivery string
 	var index, ttl int
+	var profile string
 	if op == "backup" || op == "restore" || op == "share" {
 		fs.BoolVar(&dry, "dry-run", false, "Preview only (the default)")
 		fs.BoolVar(&apply, "apply", false, "Perform the previewed change")
@@ -40,14 +41,14 @@ func runOps(args []string, stdout, stderr io.Writer) int {
 		fs.StringVar(&from, "from", "", "Source directory")
 		fs.StringVar(&to, "to", "", "New destination directory (required)")
 	}
+	if op == "doctor" {
+		fs.BoolVar(&quick, "sqlite-check", false, "Run a bounded read-only SQLite quick_check")
+	}
 	if op == "doctor" || op == "config validate" {
 		fs.StringVar(&dir, "data-dir", "", "Override local data directory")
 	}
 	if op == "status" || op == "share" || op == "mcp" {
-		origin := os.Getenv("WATCHPOST_URL")
-		if origin == "" {
-			origin = "http://127.0.0.1:8080"
-		}
+		origin := operations.DefaultOrigin()
 		fs.StringVar(&url, "url", origin, "Operator-selected Watchpost origin")
 	}
 	if op == "share" {
@@ -56,6 +57,7 @@ func runOps(args []string, stdout, stderr io.Writer) int {
 		fs.IntVar(&ttl, "ttl-seconds", 900, "Validity: 60–86400 seconds")
 	}
 	if op == "mcp" {
+		fs.StringVar(&profile, "profile", "readonly", "Capability profile: readonly, operator or admin")
 		fs.BoolVar(&edit, "allow-config", false, "Permit revision-guarded log_level changes to WATCHPOST_CONFIG")
 		fs.BoolVar(&allow, "allow-share", false, "Expose share issuance (requires a scoped operator token)")
 	}
@@ -100,7 +102,7 @@ func runOps(args []string, stdout, stderr io.Writer) int {
 			return emit(nil, e, 2)
 		}
 		if op == "doctor" {
-			return emit(operations.Doctor(cfg), nil, 0)
+			return emit(operations.Inspect(cfg, quick), nil, 0)
 		}
 		return emit(map[string]any{"valid": true, "side_effects": false}, nil, 0)
 	case "backup", "restore":
@@ -110,12 +112,12 @@ func runOps(args []string, stdout, stderr io.Writer) int {
 		result, e := operations.CopyState(from, to, op == "restore", apply)
 		return emit(result, e, 1)
 	case "status", "share", "mcp":
-		c, e := operations.NewClient(strings.TrimSpace(url), os.Getenv("WATCHPOST_CLIENT_TOKEN"))
+		c, e := operations.ContextClient(strings.TrimSpace(url))
 		if e != nil {
 			return emit(nil, e, 2)
 		}
 		if op == "mcp" {
-			if e = operations.ServeMCP(os.Stdin, stdout, c, allow, edit, app.Version); e != nil {
+			if e = operations.ServeMCPProfile(os.Stdin, stdout, c, allow, edit, app.Version, profile); e != nil {
 				_, _ = fmt.Fprintln(stderr, e)
 				return 1
 			}

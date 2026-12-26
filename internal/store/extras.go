@@ -460,11 +460,12 @@ type ImportRuleSpec struct {
 
 // ImportTxRequest carries pre-validated resources to upsert atomically inside one SQLite transaction.
 type ImportTxRequest struct {
-	WatchSources []domain.WatchSource
-	Channels     []domain.Channel
-	Templates    []domain.ContentTemplate
-	Rules        []ImportRuleSpec
-	AppSettings  map[string]map[string]any
+	ExpectedRevision *int64
+	WatchSources     []domain.WatchSource
+	Channels         []domain.Channel
+	Templates        []domain.ContentTemplate
+	Rules            []ImportRuleSpec
+	AppSettings      map[string]map[string]any
 }
 
 // ImportTxResult reports exact created/updated counts committed by RunImportTx.
@@ -489,6 +490,15 @@ func (s *Store) RunImportTx(ctx context.Context, actor string, req ImportTxReque
 		return res, err
 	}
 	defer func() { _ = tx.Rollback() }()
+	if req.ExpectedRevision != nil {
+		var n int64
+		if e := tx.QueryRowContext(ctx, "SELECT revision FROM config_revision WHERE id=1").Scan(&n); e != nil {
+			return res, e
+		}
+		if n != *req.ExpectedRevision {
+			return res, domain.ConflictError("configuration changed before commit; run diff again", nil)
+		}
+	}
 
 	wsIDByName := make(map[string]string)
 	if rows, qErr := tx.QueryContext(ctx, `SELECT id, name FROM watch_sources`); qErr == nil {

@@ -10,7 +10,6 @@ import (
 	"net"
 	"net/http"
 	"net/url"
-	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -19,8 +18,8 @@ import (
 )
 
 type Client struct {
-	origin, token string
-	transport     *http.Client
+	origin, token, via string
+	transport          *http.Client
 }
 
 func NewClient(origin, token string) (Client, error) {
@@ -33,7 +32,7 @@ func NewClient(origin, token string) (Client, error) {
 	if u.Scheme != "https" && !loopbackHTTP {
 		return Client{}, errors.New("use HTTPS for remote hosts or HTTP loopback for local probes")
 	}
-	return Client{strings.TrimRight(origin, "/"), token, &http.Client{Timeout: 5 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}, nil
+	return Client{strings.TrimRight(origin, "/"), token, "cli", &http.Client{Timeout: 5 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}, nil
 }
 func (c Client) request(ctx context.Context, method, path string, body any, auth bool) (map[string]any, error) {
 	var data []byte
@@ -49,6 +48,7 @@ func (c Client) request(ctx context.Context, method, path string, body any, auth
 		return nil, e
 	}
 	req.Header.Set("Accept", "application/json")
+	req.Header.Set("X-Watchpost-Client", c.via)
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}
@@ -62,6 +62,9 @@ func (c Client) request(ctx context.Context, method, path string, body any, auth
 	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		return nil, fmt.Errorf("%s: HTTP %d; check readiness, token role and rule scope", path, resp.StatusCode)
+	}
+	if resp.StatusCode == 204 {
+		return map[string]any{"applied": true}, nil
 	}
 	var m map[string]any
 	if e = json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&m); e != nil {
@@ -99,23 +102,4 @@ func (c Client) Share(ctx context.Context, id string, index, ttl int, apply bool
 	}
 	return result, nil
 }
-func Doctor(cfg config.Config) map[string]any {
-	findings := []string{}
-	if cfg.WebOrigin == "" {
-		findings = append(findings, "Set web_origin to the recipient-facing HTTPS origin before sharing outside this host.")
-	}
-	if strings.EqualFold(cfg.Environment, "development") {
-		findings = append(findings, "Use production mode before exposing bootstrap to a network.")
-	}
-	for _, root := range cfg.WatchRoots {
-		if root == "*" {
-			findings = append(findings, "Replace unrestricted watch roots with explicit directories.")
-			continue
-		}
-		if fi, e := os.Stat(root); e != nil || !fi.IsDir() {
-			findings = append(findings, "A watch root is missing or inaccessible; create it or fix the mount.")
-		}
-	}
-	_, dbErr := os.Stat(cfg.DBPath())
-	return map[string]any{"valid": true, "database_present": dbErr == nil, "findings": findings, "mode": "read-only", "environment": cfg.Environment}
-}
+func Doctor(cfg config.Config) map[string]any { return Inspect(cfg, false) }

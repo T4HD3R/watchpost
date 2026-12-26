@@ -6,12 +6,13 @@ import (
 	"errors"
 	"flag"
 	"fmt"
-	"github.com/T4HD3R/watchpost/internal/operations"
 	"io"
 	"os"
 	"os/signal"
 	"strings"
 	"time"
+
+	"github.com/T4HD3R/watchpost/internal/operations"
 )
 
 func transferCLI(args []string, stdout, stderr io.Writer) int {
@@ -21,15 +22,13 @@ func transferCLI(args []string, stdout, stderr io.Writer) int {
 	o.Quick = op == "quick-share"
 	fs := flag.NewFlagSet(op, flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	origin := os.Getenv("WATCHPOST_URL")
-	if origin == "" {
-		origin = "http://127.0.0.1:8080"
-	}
+	origin := operations.DefaultOrigin()
 	fs.StringVar(&origin, "url", origin, "Watchpost HTTPS or loopback origin")
 	fs.StringVar(&o.Rule, "rule", "", "Target rule ID")
 	fs.StringVar(&o.Name, "name", "", "Delivered filename (required for stdin)")
 	fs.StringVar(&o.ResumeID, "resume", "", "Resume an existing upload of the same local file")
 	fs.BoolVar(&o.DryRun, "dry-run", false, "Validate inputs without transmitting anything")
+	apply := fs.Bool("apply", false, "Explicitly transmit the file (the default unless --dry-run)")
 	js := fs.Bool("json", false, "Emit stable JSON without progress")
 	ttl := fs.Duration("ttl", 15*time.Minute, "Recipient link lifetime")
 	fs.IntVar(&o.Limit, "max-downloads", 0, "Download cap (0 = unlimited)")
@@ -43,6 +42,10 @@ func transferCLI(args []string, stdout, stderr io.Writer) int {
 		if errors.Is(e, flag.ErrHelp) {
 			return 0
 		}
+		return 2
+	}
+	if *apply && o.DryRun {
+		_, _ = fmt.Fprintln(stderr, "--dry-run and --apply are mutually exclusive")
 		return 2
 	}
 	if fs.NArg() > 1 || (o.Filename != "" && fs.NArg() > 0) {
@@ -67,7 +70,7 @@ func transferCLI(args []string, stdout, stderr io.Writer) int {
 			}
 		}
 	}
-	c, e := operations.NewClient(origin, os.Getenv("WATCHPOST_CLIENT_TOKEN"))
+	c, e := operations.ContextClient(origin)
 	var out map[string]any
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer cancel()

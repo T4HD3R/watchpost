@@ -35,6 +35,7 @@ func (c Client) transferHTTP(ctx context.Context, method, path, ct string, r io.
 		req.Header.Set("Content-Type", ct)
 	}
 	req.Header.Set("Authorization", "Bearer "+c.token)
+	req.Header.Set("X-Watchpost-Client", c.via)
 	for k, v := range headers {
 		req.Header.Set(k, v)
 	}
@@ -43,7 +44,7 @@ func (c Client) transferHTTP(ctx context.Context, method, path, ct string, r io.
 	return client.Do(req)
 }
 func transferResult(res *http.Response) (map[string]any, error) {
-	defer func() { _ = res.Body.Close() }()
+
 	if res.StatusCode < 200 || res.StatusCode > 299 {
 		return nil, fmt.Errorf("transfer returned HTTP %d; inspect the configured quota, access scope and upload offset", res.StatusCode)
 	}
@@ -58,7 +59,7 @@ func (c Client) Transfer(ctx context.Context, o TransferOptions, stdin io.Reader
 	if o.Filename == "" {
 		o.Filename = "-"
 	}
-	var input io.Reader = stdin
+	input := stdin
 	var f *os.File
 	var size int64 = -1
 	if o.Filename != "-" {
@@ -99,6 +100,7 @@ func (c Client) Transfer(ctx context.Context, o TransferOptions, stdin io.Reader
 		if e != nil {
 			return nil, e
 		}
+		defer func() { _ = res.Body.Close() }()
 		return transferResult(res)
 	}
 	rd, wr := io.Pipe()
@@ -128,6 +130,7 @@ func (c Client) Transfer(ctx context.Context, o TransferOptions, stdin io.Reader
 	if e != nil {
 		return nil, e
 	}
+	defer func() { _ = res.Body.Close() }()
 	return transferResult(res)
 }
 func (c Client) sendChunks(ctx context.Context, o TransferOptions, f *os.File, size int64, policy map[string]any) (map[string]any, error) {
@@ -208,5 +211,6 @@ func (c Client) sendChunks(ctx context.Context, o TransferOptions, f *os.File, s
 	if e != nil {
 		return nil, fmt.Errorf("retry completion with --resume %s: %w", id, e)
 	}
+	defer func() { _ = res.Body.Close() }()
 	return transferResult(res)
 }

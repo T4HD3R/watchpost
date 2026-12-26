@@ -314,6 +314,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/deliveries/bulk-cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["deliveries-bulk-cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/deliveries/bulk-retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["deliveries-bulk-retry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/deliveries/reap": {
         parameters: {
             query?: never;
@@ -399,6 +431,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/deliveries/{id}/diagnose": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["deliveries-diagnose"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/deliveries/{id}/retry": {
         parameters: {
             query?: never;
@@ -410,6 +458,22 @@ export interface paths {
         put?: never;
         /** Re-enqueue a failed or canceled delivery */
         post: operations["deliveries-retry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/demo/delivery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["demo-local-delivery"];
         delete?: never;
         options?: never;
         head?: never;
@@ -433,6 +497,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/gitops/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["gitops-apply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gitops/diff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["gitops-diff"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gitops/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["gitops-export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/meta": {
         parameters: {
             query?: never;
@@ -442,6 +554,23 @@ export interface paths {
         };
         /** System metadata and capabilities */
         get: operations["meta-get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operations/capacity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get API v1 operations capacity */
+        get: operations["get-api-v1-operations-capacity"];
         put?: never;
         post?: never;
         delete?: never;
@@ -520,6 +649,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/rules/{id}/enabled": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post API v1 rules by ID enabled */
+        post: operations["post-api-v1-rules-by-id-enabled"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rules/{id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["rules-resume"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/rules/{id}/run": {
         parameters: {
             query?: never;
@@ -531,6 +693,23 @@ export interface paths {
         put?: never;
         /** Manually trigger a rule and fan out deliveries */
         post: operations["rules-run"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rules/{id}/upload/{filename}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Stream a file into an enabled rule */
+        put: operations["upload-rule-file"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -894,6 +1073,58 @@ export interface paths {
         put?: never;
         /** Roll back a content template to a previous revision version */
         post: operations["templates-rollback"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reserve an owned resumable upload (24h idle expiry) */
+        post: operations["uploads-create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/uploads/{upload_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        /** Read the committed offset and size */
+        head: operations["uploads-offset"];
+        /** Append one bounded chunk at the committed offset */
+        patch: operations["uploads-append"];
+        trace?: never;
+    };
+    "/api/v1/uploads/{upload_id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify integrity and enqueue or issue exactly one result */
+        post: operations["uploads-complete"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1278,6 +1509,22 @@ export interface components {
             return_to?: string;
             token: string;
             user: components["schemas"]["User"];
+        };
+        CapacityBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/CapacityBody.json
+             */
+            readonly $schema?: string;
+            /** Format: int64 */
+            byte_limit: number;
+            /** Format: int64 */
+            bytes: number;
+            /** Format: int64 */
+            transfer_limit: number;
+            /** Format: int64 */
+            transfers: number;
         };
         CategoryBreakdown: {
             category: string;
@@ -1666,6 +1913,38 @@ export interface components {
             /** Format: int64 */
             total: number;
         };
+        "Demo-local-deliveryRequest": {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/Demo-local-deliveryRequest.json
+             */
+            readonly $schema?: string;
+            apply?: boolean;
+        };
+        DiagnosisBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/DiagnosisBody.json
+             */
+            readonly $schema?: string;
+            action: string;
+            attempts: {
+                [key: string]: unknown;
+            }[] | null;
+            /** Format: int64 */
+            channel_consecutive_failures: number;
+            error_code: string;
+            id: string;
+            /** Format: int64 */
+            missing_files: number;
+            next_attempt_at?: string;
+            /** Format: int64 */
+            retained_files: number;
+            rule_paused: boolean;
+            status: string;
+        };
         DriverBreakdown: {
             /** Format: int64 */
             avg_duration_ms: number;
@@ -1853,6 +2132,55 @@ export interface components {
             /** Format: int64 */
             swept_temp_files: number;
         };
+        GitChange: {
+            action: string;
+            name: string;
+            resource: string;
+        };
+        GitDesired: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/GitDesired.json
+             */
+            readonly $schema?: string;
+            apiVersion: string;
+            channels?: {
+                [key: string]: unknown;
+            }[] | null;
+            rules?: {
+                [key: string]: unknown;
+            }[] | null;
+            templates?: {
+                [key: string]: unknown;
+            }[] | null;
+            watch_sources?: {
+                [key: string]: unknown;
+            }[] | null;
+        };
+        GitInBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/GitInBody.json
+             */
+            readonly $schema?: string;
+            plan_hash?: string;
+            spec: components["schemas"]["GitDesired"];
+        };
+        GitOutBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/GitOutBody.json
+             */
+            readonly $schema?: string;
+            applied: boolean;
+            changes: components["schemas"]["GitChange"][] | null;
+            plan_hash: string;
+            /** Format: int64 */
+            revision: number;
+        };
         ImportSummary: {
             /**
              * Format: uri
@@ -1986,6 +2314,16 @@ export interface components {
             readonly $schema?: string;
             items: components["schemas"]["OIDCProvider"][] | null;
         };
+        "Post-api-v1-rules-by-id-enabledRequest": {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/Post-api-v1-rules-by-id-enabledRequest.json
+             */
+            readonly $schema?: string;
+            apply?: boolean;
+            enabled: boolean;
+        };
         PreviewMatchedFile: {
             delivered_name: string;
             fresh: boolean;
@@ -2040,6 +2378,34 @@ export interface components {
             /** Format: int64 */
             succeeded: number;
         };
+        RecoveryRequestBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/RecoveryRequestBody.json
+             */
+            readonly $schema?: string;
+            apply?: boolean;
+            channel_id?: string;
+            error_code?: string;
+            ids?: string[] | null;
+            plan_hash?: string;
+            rule_id?: string;
+            status?: string;
+        };
+        RecoveryResultBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/RecoveryResultBody.json
+             */
+            readonly $schema?: string;
+            applied: boolean;
+            changed: string[] | null;
+            ids: string[] | null;
+            plan_hash: string;
+            skipped: string[] | null;
+        };
         RenderOutput: {
             /**
              * Format: uri
@@ -2052,6 +2418,29 @@ export interface components {
             subject: string;
             text: string;
             undeclared_variables?: string[] | null;
+        };
+        ResumeInputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/ResumeInputBody.json
+             */
+            readonly $schema?: string;
+            apply?: boolean;
+            probe?: boolean;
+            probe_id?: string;
+        };
+        ResumeResultBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/ResumeResultBody.json
+             */
+            readonly $schema?: string;
+            paused: boolean;
+            probe_id?: string;
+            resumed: boolean;
+            status: string;
         };
         RetryPolicy: {
             /** Format: double */
@@ -2203,6 +2592,17 @@ export interface components {
             readonly $schema?: string;
             next_runs: string[] | null;
             valid: boolean;
+        };
+        SampleResultBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/SampleResultBody.json
+             */
+            readonly $schema?: string;
+            applied: boolean;
+            delivery_id?: string;
+            external_send: boolean;
         };
         "Settings-auth-putRequest": {
             /**
@@ -3387,6 +3787,72 @@ export interface operations {
             };
         };
     };
+    "deliveries-bulk-cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecoveryRequestBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryResultBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "deliveries-bulk-retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecoveryRequestBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryResultBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
     "deliveries-reap": {
         parameters: {
             query?: never;
@@ -3547,6 +4013,37 @@ export interface operations {
             };
         };
     };
+    "deliveries-diagnose": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiagnosisBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
     "deliveries-retry": {
         parameters: {
             query?: never;
@@ -3565,6 +4062,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Deliveries-retryResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "demo-local-delivery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Demo-local-deliveryRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SampleResultBody"];
                 };
             };
             /** @description Error */
@@ -3612,6 +4142,101 @@ export interface operations {
             };
         };
     };
+    "gitops-apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GitInBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitOutBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "gitops-diff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GitInBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitOutBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "gitops-export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitDesired"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
     "meta-get": {
         parameters: {
             query?: never;
@@ -3628,6 +4253,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Meta-getResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "get-api-v1-operations-capacity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CapacityBody"];
                 };
             };
             /** @description Error */
@@ -3839,6 +4493,76 @@ export interface operations {
             };
         };
     };
+    "post-api-v1-rules-by-id-enabled": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Post-api-v1-rules-by-id-enabledRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeResultBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "rules-resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResumeInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumeResultBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
     "rules-run": {
         parameters: {
             query?: never;
@@ -3872,6 +4596,40 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "upload-rule-file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                filename: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            /** @description Stream a file into an enabled rule */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        deliveries?: {
+                            [key: string]: unknown;
+                        }[];
+                        /** Format: int64 */
+                        deliveries_created?: number;
+                        rule_id?: string;
+                    };
                 };
             };
         };
@@ -4815,6 +5573,133 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "uploads-create": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    filename: string;
+                    quick_share?: boolean;
+                    rule_id?: string;
+                    sha256?: string;
+                    /** Format: int64 */
+                    size: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Reserve an owned resumable upload (24h idle expiry) */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: int64 */
+                        chunk_size?: number;
+                        expires_at?: string;
+                        /** Format: int64 */
+                        offset?: number;
+                        upload_id?: string;
+                    };
+                };
+            };
+        };
+    };
+    "uploads-offset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                upload_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Read the committed offset and size */
+            204: {
+                headers: {
+                    "Upload-Expires"?: string;
+                    "Upload-Length"?: number;
+                    "Upload-Offset"?: number;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    "uploads-append": {
+        parameters: {
+            query?: never;
+            header: {
+                "Upload-Offset": number;
+            };
+            path: {
+                upload_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/offset+octet-stream": string;
+            };
+        };
+        responses: {
+            /** @description Append one bounded chunk at the committed offset */
+            204: {
+                headers: {
+                    "Upload-Expires"?: string;
+                    "Upload-Length"?: number;
+                    "Upload-Offset"?: number;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    "uploads-complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                upload_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    apply?: boolean;
+                    label?: string;
+                    /** Format: int64 */
+                    max_downloads?: number;
+                    notify_on_first_download?: boolean;
+                    password?: string;
+                    /** Format: int64 */
+                    ttl_seconds?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Verify integrity and enqueue or issue exactly one result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };

@@ -37,6 +37,7 @@ func (s *Server) registerGatewayRoutes() {
 	admit := transferGate(s.deps.Config.TransferConcurrency, s.deps.Metrics)
 	s.admit = admit
 	s.registerUploads()
+	s.registerStreamingContract()
 	s.router.Get("/d/{token}", admit(s.handleSignedDownload))
 	s.router.Head("/d/{token}", s.handleSignedDownload)
 	s.router.Get("/share/{token}", s.handleSharePage)
@@ -119,20 +120,14 @@ func (s *Server) handleSignedDownload(w http.ResponseWriter, r *http.Request) {
 		sd.Filename = a.Name
 		sd.ContentType = a.ContentType
 	}
-	// Range-safe download_count increment: only count full GET or Range starting at byte 0
-	// so multi-chunk Range clients do not burn max_downloads=1 mid-transfer.
+	// Capped links distinguish an already-admitted transfer from a new request.
+	// A continuation lease is bound to the share and file and never overrides revocation.
 	rangeHdr := r.Header.Get("Range")
-	isContinuationRange := r.Method == http.MethodGet && !shouldCountSignedDownload(rangeHdr) && (sd.MaxDownloads == 0 || len(sd.Files) == 0)
-	if sd.MaxDownloads > 0 {
-		if isContinuationRange {
-			if sd.DownloadCount > sd.MaxDownloads {
-				writeAPIErrorHTTP(w, domain.NewError(domain.ErrCodeNotFound, http.StatusGone, "download link has expired or reached its download limit"))
-				return
-			}
-		} else if sd.DownloadCount >= sd.MaxDownloads {
-			writeAPIErrorHTTP(w, domain.NewError(domain.ErrCodeNotFound, http.StatusGone, "download link has expired or reached its download limit"))
-			return
-		}
+	continuationSubject := "range/" + sd.ID + "/" + sd.BlobSHA256
+	isContinuationRange := r.Method == http.MethodGet && !shouldCountSignedDownload(rangeHdr) && (sd.MaxDownloads == 0 || s.validShareCookie(r, "wp_resume", continuationSubject))
+	if sd.MaxDownloads > 0 && !isContinuationRange && sd.DownloadCount >= sd.MaxDownloads {
+		writeAPIErrorHTTP(w, domain.NewError(domain.ErrCodeNotFound, http.StatusGone, "download limit reached"))
+		return
 	}
 
 	f, _, err := s.deps.BlobStore.Open(sd.BlobSHA256)
@@ -154,6 +149,14 @@ func (s *Server) handleSignedDownload(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	if r.Method == http.MethodGet && sd.MaxDownloads > 0 && !isContinuationRange {
+		until := now.Add(15 * time.Minute)
+		if until.After(sd.ExpiresAt) {
+			until = sd.ExpiresAt
+		}
+		exp := strconv.FormatInt(until.Unix(), 10)
+		http.SetCookie(w, &http.Cookie{Name: "wp_resume", Value: exp + "." + s.unlock.signature(continuationSubject, exp), Path: "/d/" + url.PathEscape(rawToken), Expires: until, HttpOnly: true, SameSite: http.SameSiteLaxMode, Secure: r.TLS != nil || strings.HasPrefix(s.deps.Config.WebOrigin, "https://")}) //nolint:gosec // HTTPS uses Secure; loopback HTTP is supported.
+	}
 	setSafeDownloadHeaders(w, sd.Filename, sd.ContentType)
 	http.ServeContent(w, r, sd.Filename, sd.CreatedAt, f)
 }

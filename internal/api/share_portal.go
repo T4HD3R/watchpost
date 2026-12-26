@@ -73,7 +73,10 @@ func (s *Server) unlocked(r *http.Request, sd domain.SignedDownload) bool {
 	if sd.PasswordHash == "" {
 		return true
 	}
-	c, e := r.Cookie("wp_unlock")
+	return s.validShareCookie(r, "wp_unlock", sd.ID)
+}
+func (s *Server) validShareCookie(r *http.Request, name, id string) bool {
+	c, e := r.Cookie(name)
 	if e != nil {
 		return false
 	}
@@ -82,7 +85,7 @@ func (s *Server) unlocked(r *http.Request, sd domain.SignedDownload) bool {
 		return false
 	}
 	n, e := strconv.ParseInt(exp, 10, 64)
-	return e == nil && s.deps.Store.Clock().Now().Unix() < n && hmac.Equal([]byte(tag), []byte(s.unlock.signature(sd.ID, exp)))
+	return e == nil && s.deps.Store.Clock().Now().Unix() < n && hmac.Equal([]byte(tag), []byte(s.unlock.signature(id, exp)))
 }
 func shareState(sd domain.SignedDownload, now time.Time) string {
 	switch {
@@ -142,7 +145,10 @@ func (s *Server) handleUnlock(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/share/"+url.PathEscape(token), http.StatusSeeOther)
 }
 
-type portalFile struct{ Name, Size, Digest, Href string }
+type portalFile struct {
+	Name, Size, Digest, Href string
+	Bytes                    int64
+}
 type shareView struct {
 	Unlock, Language, Brand, Logo, Title, Lead, State, Until, Expiry, Count, Archive, AltLang, Footer, Label string
 	ZH, Locked, Available, BadPassword                                                                       bool
@@ -202,7 +208,7 @@ func (s *Server) renderPortal(w http.ResponseWriter, r *http.Request, bad bool) 
 					v.Expiry = sd.ExpiresAt.UTC().Format(time.RFC3339)
 					v.Until = sd.ExpiresAt.UTC().Format("2006-01-02 15:04 UTC")
 					if sd.MaxDownloads > 0 {
-						v.Count = fmt.Sprint(sd.MaxDownloads - sd.DownloadCount)
+						v.Count = fmt.Sprintf("%d / %d", sd.MaxDownloads-sd.DownloadCount, sd.MaxDownloads)
 					}
 					items := sd.Files
 					if len(items) == 0 {
@@ -221,7 +227,7 @@ func (s *Server) renderPortal(w http.ResponseWriter, r *http.Request, bad bool) 
 						if i > 0 {
 							href += fmt.Sprintf("?file=%d", i)
 						}
-						v.Files = append(v.Files, portalFile{f.Name, domain.FormatBytes(f.Size), f.SHA256, href})
+						v.Files = append(v.Files, portalFile{f.Name, domain.FormatBytes(f.Size), f.SHA256, href, f.Size})
 					}
 					if len(items) > 1 {
 						v.Archive = "/d/" + url.PathEscape(token) + "/archive.zip"
