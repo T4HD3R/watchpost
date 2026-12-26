@@ -42,6 +42,10 @@ func main() {
 	case "serve":
 		args, j := without(os.Args[2:], "--json")
 		args, plan := without(args, "--dry-run")
+		args, apply := without(args, "--apply")
+		if plan && apply {
+			exitError(fmt.Errorf("choose --dry-run or --apply"), 2, j)
+		}
 		if plan {
 			cfg, e := parseConfigFlags(args)
 			if e != nil {
@@ -57,6 +61,10 @@ func main() {
 	case "check":
 		args, j := without(os.Args[2:], "--json")
 		args, preview := without(args, "--dry-run")
+		args, apply := without(args, "--apply")
+		if preview && apply {
+			exitError(fmt.Errorf("choose --dry-run or --apply"), 2, j)
+		}
 		runCheck(args, j, preview)
 	case "user":
 		runUser(os.Args[2:])
@@ -88,11 +96,11 @@ Usage:
   watchpost user create [flags]      Create an account from the command line (emergency recovery)
   watchpost openapi                  Print OpenAPI 3.1 schema JSON to stdout
   watchpost config validate [--json]  Validate effective configuration, without opening the database
-  watchpost doctor [--json]           Inspect local configuration and filesystem without writing
+  watchpost doctor [--sqlite-check] [--json]           Inspect local configuration and filesystem without writing
   watchpost status [--url URL]        Probe a running instance (--json)
   watchpost backup|restore --from DIR --to NEW_DIR [--dry-run | --apply] [--json]
   watchpost share --delivery ID [--index N] [--ttl-seconds N] [--apply] [--json]
-  watchpost mcp [--url URL] [--allow-share] [--allow-config]  Start the stdio MCP server (read-only by default)
+  watchpost mcp [--profile readonly|operator|admin] [--url URL]  Start stdio MCP; no network listener
   watchpost version [--json]         Print version information`)
 }
 
@@ -265,6 +273,7 @@ func runUser(args []string) {
 	}
 	fs := flag.NewFlagSet("user create", flag.ExitOnError)
 	jsonOut := fs.Bool("json", false, "Emit JSON output")
+	apply := fs.Bool("apply", false, "Create the account (default unless --dry-run)")
 	preview := fs.Bool("dry-run", false, "Check inputs without writing")
 	passwordStdin := fs.Bool("password-stdin", false, "Read password from stdin instead of process arguments")
 	username := fs.String("username", "", "Username")
@@ -273,6 +282,9 @@ func runUser(args []string) {
 	role := fs.String("role", "admin", "Role: viewer | operator | admin")
 	dataDir := fs.String("data-dir", cfg.DataDir, "Data directory")
 	_ = fs.Parse(args[1:])
+	if *preview && *apply {
+		exitError(fmt.Errorf("choose --dry-run or --apply"), 2, *jsonOut)
+	}
 	cfg.DataDir = *dataDir
 
 	if *passwordStdin {
@@ -338,6 +350,27 @@ func setLevel(l *slog.LevelVar, s string) {
 }
 
 func emit(v any, j bool) {
+	if j {
+		if m, ok := v.(map[string]any); ok {
+			op := os.Args[1]
+			if op == "user" {
+				op = "user.create"
+			}
+			if _, exists := m["operation"]; !exists {
+				m["operation"] = op
+			}
+			if _, exists := m["ok"]; !exists {
+				result := map[string]any{}
+				for k, x := range m {
+					if k != "operation" {
+						result[k] = x
+					}
+				}
+				m["ok"] = true
+				m["result"] = result
+			}
+		}
+	}
 	e := json.NewEncoder(os.Stdout)
 	if !j {
 		e.SetIndent("", "  ")

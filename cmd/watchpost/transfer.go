@@ -92,8 +92,7 @@ func transferCLI(args []string, stdout, stderr io.Writer) int {
 	if s, ok := out["share_url"].(string); ok {
 		_, _ = fmt.Fprintln(stdout, s)
 	} else {
-		b, _ := json.MarshalIndent(out, "", "  ")
-		_, _ = fmt.Fprintln(stdout, string(b))
+		human(stdout, out)
 	}
 	return 0
 }

@@ -42,7 +42,10 @@ jobs:
         with:
           version: v2.13.1
 
-      - name: Run Go tests
+      - name: Run Go unit tests
+        run: go test -count=1 ./...
+
+      - name: Run Go tests under the race detector
         run: go test -race -count=1 ./...
 
   cross-platform:
@@ -131,7 +134,7 @@ jobs:
           git diff --exit-code docs/public/openapi.json
           pnpm --dir docs build
           python3 docs/scripts/check-built-links.py
-          git diff --exit-code docs/api/error-codes.md docs/zh/api/error-codes.md
+          git diff --exit-code docs/api/error-codes.md docs/zh/api/error-codes.md docs/.vitepress/theme/components/error-data.json
 
       - name: Install Playwright Chromium
         run: pnpm --dir web exec playwright install --with-deps chromium

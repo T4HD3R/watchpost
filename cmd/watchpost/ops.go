@@ -54,7 +54,7 @@ func runOps(args []string, stdout, stderr io.Writer) int {
 	if op == "share" {
 		fs.StringVar(&delivery, "delivery", "", "Delivery ID")
 		fs.IntVar(&index, "index", 0, "Attachment index")
-		fs.IntVar(&ttl, "ttl-seconds", 900, "Validity: 60–86400 seconds")
+		fs.IntVar(&ttl, "ttl-seconds", 900, "Validity: 60–604800 seconds")
 	}
 	if op == "mcp" {
 		fs.StringVar(&profile, "profile", "readonly", "Capability profile: readonly, operator or admin")
@@ -70,8 +70,15 @@ func runOps(args []string, stdout, stderr io.Writer) int {
 	emit := func(result any, err error, code int) int {
 		if err != nil {
 			if *jsonOut {
-				_ = json.NewEncoder(stdout).Encode(map[string]any{"ok": false, "operation": op, "code": code, "error": err.Error()})
+				v := map[string]any{"ok": false, "operation": op, "code": code, "error": err.Error()}
+				if result != nil {
+					v["result"] = result
+				}
+				_ = json.NewEncoder(stdout).Encode(v)
 			} else {
+				if result != nil {
+					human(stderr, result)
+				}
 				_, _ = fmt.Fprintln(stderr, err)
 			}
 			return code
@@ -79,8 +86,7 @@ func runOps(args []string, stdout, stderr io.Writer) int {
 		if *jsonOut {
 			_ = json.NewEncoder(stdout).Encode(map[string]any{"ok": true, "operation": op, "result": result})
 		} else {
-			b, _ := json.MarshalIndent(result, "", "  ")
-			_, _ = fmt.Fprintf(stdout, "%s\n", b)
+			human(stdout, result)
 		}
 		return 0
 	}
@@ -102,7 +108,11 @@ func runOps(args []string, stdout, stderr io.Writer) int {
 			return emit(nil, e, 2)
 		}
 		if op == "doctor" {
-			return emit(operations.Inspect(cfg, quick), nil, 0)
+			r := operations.Inspect(cfg, quick)
+			if r["valid"] == false {
+				return emit(r, errors.New("one or more local checks failed"), 1)
+			}
+			return emit(r, nil, 0)
 		}
 		return emit(map[string]any{"valid": true, "side_effects": false}, nil, 0)
 	case "backup", "restore":

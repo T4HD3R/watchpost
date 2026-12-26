@@ -287,3 +287,49 @@ func TestCASBlobGraceWindowsProtectInFlightUploads(t *testing.T) {
 		t.Fatalf("expected both reclaimed after grace windows elapsed, got %+v", rep2)
 	}
 }
+
+func TestUploadStageRecovery(t *testing.T) {
+	ctx := context.Background()
+	clk := domain.NewFakeClock(time.Now().UTC())
+	dir := t.TempDir()
+	db, e := store.Open(ctx, store.Options{Path: filepath.Join(dir, "test.sqlite3"), Clock: clk})
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer func() { _ = db.Close() }()
+	bs, e := blob.NewStore(filepath.Join(dir, "blobs"), filepath.Join(dir, "snapshots"), db, 1<<20, clk)
+	if e != nil {
+		t.Fatal(e)
+	}
+	staged := filepath.Join(dir, "blobs", "tmp", "uploads")
+	if e = os.MkdirAll(staged, 0700); e != nil {
+		t.Fatal(e)
+	}
+	active, orphan, recent := domain.NewID("upl"), domain.NewID("upl"), domain.NewID("upl")
+	for _, id := range []string{active, orphan, recent} {
+		p := filepath.Join(staged, id)
+		if e = os.WriteFile(p, []byte("fixture"), 0600); e != nil {
+			t.Fatal(e)
+		}
+		if id != recent {
+			old := clk.Now().Add(-25 * time.Hour)
+			if e = os.Chtimes(p, old, old); e != nil {
+				t.Fatal(e)
+			}
+		}
+	}
+	if e = db.ReserveUpload(ctx, store.UploadSession{ID: active, Owner: "fixture", Name: "active", Size: 7, Expiry: clk.Now().Add(time.Hour)}, 1024); e != nil {
+		t.Fatal(e)
+	}
+	if _, e = bs.RunGC(ctx, 1, 1<<20); e != nil {
+		t.Fatal(e)
+	}
+	if _, e = os.Stat(filepath.Join(staged, orphan)); !os.IsNotExist(e) {
+		t.Fatal("unindexed stale file was not swept")
+	}
+	for _, id := range []string{active, recent} {
+		if _, e = os.Stat(filepath.Join(staged, id)); e != nil {
+			t.Fatal(e)
+		}
+	}
+}

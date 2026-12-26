@@ -127,8 +127,7 @@ func runCatalog(args []string, stdout, stderr io.Writer) int {
 			_ = w.Flush()
 			return 0
 		}
-		b, _ := json.MarshalIndent(v, "", "  ")
-		_, _ = fmt.Fprintln(stdout, string(b))
+		human(stdout, v)
 		return 0
 	}
 	if *dry && *apply || fs.NArg() > 1 {

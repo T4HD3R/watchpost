@@ -71,3 +71,9 @@ func (s *Store) PruneUploadSessions(ctx context.Context) ([]string, error) {
 	}
 	return ids, rows.Err()
 }
+
+func (s *Store) UploadIndexed(ctx context.Context, id string) (bool, error) {
+	var yes bool
+	err := s.readDB.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM upload_sessions WHERE id=?)", id).Scan(&yes)
+	return yes, err
+}

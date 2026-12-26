@@ -265,6 +265,10 @@ func (s *Store) RunGC(ctx context.Context, retentionDays int, maxDiskBytes int64
 			}
 		}
 
+		if e = s.sweepUploadStages(ctx, &rep); e != nil {
+			return rep, e
+		}
+
 		// Step 2: Evict unpinned expired blobs older than retentionDays without active signed_downloads.
 		if retentionDays > 0 {
 			cutoff := s.clock.Now().Add(-time.Duration(retentionDays) * 24 * time.Hour)
