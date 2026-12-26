@@ -937,7 +937,7 @@ func (s *Server) applyImportBundleGuard(ctx context.Context, bundle ExportBundle
 			for _, sf := range drv.SecretFields() {
 				if v, ok := ch.Config[sf].(string); ok && v == security.RedactedMask {
 					hasRedacted = true
-					if strings.HasSuffix(sf, "_url") {
+					if sf == "url" || strings.HasSuffix(sf, "_url") {
 						cfgForValidation[sf] = "https://redacted.invalid"
 					}
 				}

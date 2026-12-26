@@ -132,7 +132,7 @@ export function AgentAccess() {
           >
             {t(confirm ? "ops.confirmKey" : "ops.createKey")}
           </Button>
-          {confirm && <p role="status">{t("ops.keyImpact")}</p>}
+          {confirm && <output>{t("ops.keyImpact")}</output>}
           {secret && (
             <div className="flex gap-2 text-sm">
               <span>{t("ops.keyReady")}</span>

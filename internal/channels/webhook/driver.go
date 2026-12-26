@@ -79,7 +79,7 @@ func NewDriver(ssrf security.SSRFPolicy, maxBytes int64, clock domain.Clock, ver
 func (d *Driver) Kind() domain.ChannelDriver       { return domain.DriverWebhook }
 func (d *Driver) Category() domain.ChannelCategory { return domain.CategoryWebhook }
 func (d *Driver) SecretFields() []string {
-	return []string{"bearer_token", "basic_password", "header_value", "hmac_secret", "oauth2_client_secret"}
+	return []string{"url", "bearer_token", "basic_password", "header_value", "hmac_secret", "oauth2_client_secret"}
 }
 
 func (d *Driver) ValidateConfig(cfg map[string]any) error {
@@ -186,7 +186,7 @@ func (d *Driver) Send(ctx context.Context, req channels.SendRequest) (channels.S
 			RequestPreview: truncate(spec.preview, storedBodyLimit),
 			ResponseSummary: map[string]any{
 				"dry_run":      true,
-				"url":          targetURL,
+				"target":       "configured webhook endpoint",
 				"payload_mode": string(mode),
 			},
 		}, nil
@@ -582,7 +582,7 @@ func (d *Driver) dispatchHTTP(
 			if bodyCloser != nil {
 				_ = bodyCloser.Close()
 			}
-			return channels.SendResult{}, domain.PermanentDeliveryError(domain.ErrCodeChannelConfig, "failed to construct webhook request", err, nil)
+			return channels.SendResult{}, domain.PermanentDeliveryError(domain.ErrCodeChannelConfig, "invalid webhook endpoint; check the configured URL", nil, nil)
 		}
 		if spec.size >= 0 {
 			httpReq.ContentLength = spec.size
@@ -613,10 +613,10 @@ func (d *Driver) dispatchHTTP(
 			_ = bodyCloser.Close()
 		}
 		if err != nil {
-			if _, isApp := domain.AsAppError(err); isApp {
-				return channels.SendResult{}, err
+			if ae, isApp := domain.AsAppError(err); isApp {
+				return channels.SendResult{}, &domain.AppError{Code: ae.Code, Retryable: ae.Retryable, HTTPStatus: ae.HTTPStatus, Message: "webhook request blocked by outbound policy; check destination and allowed hosts"}
 			}
-			return channels.SendResult{}, domain.TransientDeliveryError("webhook network or timeout error", err, nil)
+			return channels.SendResult{}, domain.TransientDeliveryError("webhook network or timeout error; check DNS, TLS and endpoint reachability", nil, nil)
 		}
 		respBytes, _ := io.ReadAll(io.LimitReader(resp.Body, responseBodyLimit))
 		_ = resp.Body.Close()

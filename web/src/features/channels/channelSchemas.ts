@@ -119,7 +119,13 @@ export const DRIVER_SCHEMAS: Record<ChannelDriver, DriverSchema> = {
     driver: "webhook",
     category: "webhook",
     fields: [
-      { key: "url", type: "url", required: true, placeholder: "https://hooks.example.org/ingest" },
+      {
+        key: "url",
+        type: "password",
+        secret: true,
+        required: true,
+        placeholder: "https://hooks.example.org/ingest",
+      },
       {
         key: "method",
         type: "select",

@@ -103,7 +103,7 @@ export function CopyButton({
         </span>
       </Button>
       {manual && (
-        <label className="grid max-w-full gap-1 text-xs text-muted-foreground" role="status">
+        <label className="grid max-w-full gap-1 text-xs text-muted-foreground" aria-live="polite">
           {t("common.copyManually")}
           <input
             className="min-w-0 rounded border border-border bg-background px-2 py-1 font-mono text-foreground"

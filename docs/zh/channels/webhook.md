@@ -14,7 +14,7 @@ description: "Watchpost Webhook 渠道指南：4 种流式载荷模式、6 种�
 
 | 字段 | 类型 | 默认值 | 加密 | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
-| `url` | `string` | *(必填)* | 否 | 目标 `http://` 或 `https://` 接口地址。 |
+| `url` | `string` | *(必填)* | **是** | 完整端点视为凭据，包括路径与查询参数。 |
 | `method` | `string` | `POST` | 否 | `POST`、`PUT`、`PATCH`、`DELETE`、`GET` 或 `HEAD`。 |
 | `headers` | `map<string, string>` | `{}` | 否 | 每次请求附带的静态自定义 HTTP 头。 |
 | `timeout_seconds` | `int` | `30` | 否 | 响应头超时时间（流式正文传输不受固定总时长限制，由 Worker 租约上下文约束）。 |

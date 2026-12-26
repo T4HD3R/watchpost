@@ -141,20 +141,13 @@ export function ShareDrawer({
             >
               <fieldset disabled={busy} className="space-y-4">
                 {!delivery && (
-                  <label
-                    className="block cursor-pointer rounded-lg border border-dashed bg-muted/25 p-4 text-sm"
-                    onDragOver={(e) => e.preventDefault()}
-                    onDrop={(e) => {
-                      e.preventDefault();
-                      setFile(e.dataTransfer.files[0] ?? null);
-                    }}
-                  >
+                  <label className="relative block cursor-pointer rounded-lg border border-dashed bg-muted/25 p-4 text-sm focus-within:ring-2 focus-within:ring-ring">
                     <FileUp className="mb-2 size-5 text-primary" />
                     {file ? file.name : t("shares.drop")}
                     <input
                       aria-label={t("shares.choose")}
                       type="file"
-                      className="mt-2 block w-full text-xs"
+                      className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                       onChange={(e) => setFile(e.target.files?.[0] ?? null)}
                     />
                   </label>
@@ -261,9 +254,16 @@ export function ShareDrawer({
                 </p>
               </fieldset>
               {busy && (
-                <div role="status">
-                  <progress className="w-full" max={100} value={progress || undefined} />
-                  <span className="text-xs">{progress ? progress + "%" : t("app.loading")}</span>
+                <div>
+                  <progress
+                    aria-label={t("shares.choose")}
+                    className="w-full"
+                    max={100}
+                    value={progress || undefined}
+                  />
+                  <output className="text-xs">
+                    {progress ? progress + "%" : t("app.loading")}
+                  </output>
                 </div>
               )}
               {err && (

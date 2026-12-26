@@ -1,5 +1,5 @@
 // Runs only a private loopback instance with disposable state; never selects a production target.
-import {gatewaySmoke} from "./operations-gateway-smoke.mjs";
+import { gatewaySmoke } from "./operations-gateway-smoke.mjs";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { mkdtemp, mkdir, writeFile, readFile, stat, rm } from "node:fs/promises";
@@ -21,8 +21,13 @@ const env = Object.fromEntries(
   Object.entries(process.env).filter(([k]) => !k.startsWith("WATCHPOST_")),
 );
 Object.assign(env, {
-  HOME:temp,USERPROFILE:temp,APPDATA:temp,LOCALAPPDATA:temp,XDG_CONFIG_HOME:temp,
-  WATCHPOST_WEBHOOK_ALLOW_PRIVATE:"true",WATCHPOST_GITOPS_SECRET_REHEARSAL:"disposable-gateway-signature",
+  HOME: temp,
+  USERPROFILE: temp,
+  APPDATA: temp,
+  LOCALAPPDATA: temp,
+  XDG_CONFIG_HOME: temp,
+  WATCHPOST_WEBHOOK_ALLOW_PRIVATE: "true",
+  WATCHPOST_GITOPS_SECRET_REHEARSAL: "disposable-gateway-signature",
   WATCHPOST_CONFIG: cfg,
   WATCHPOST_DATA_DIR: data,
   WATCHPOST_WATCH_ROOTS: watch,
@@ -36,7 +41,13 @@ function cli(args, code = 0, input = "", over = {}) {
     encoding: "utf8",
     timeout: 10000,
   });
-  assert.equal(res.status, code, args.join(" ") + " " + (res.error?.message || res.stderr || (res.status!==0?res.stdout:"")));
+  assert.equal(
+    res.status,
+    code,
+    args.join(" ") +
+      " " +
+      (res.error?.message || res.stderr || (res.status !== 0 ? res.stdout : "")),
+  );
   return JSON.parse(res.stdout);
 }
 let proc = null,
@@ -133,7 +144,7 @@ try {
   await start(origin, data);
   assert.equal(cli(["status", "--url", origin, "--json"]).result.ready, true);
   assert.equal(cli(["backup", "--from", data, "--to", bundle, "--apply", "--json"], 1).ok, false);
-  for (const profile of ["claude-desktop", "claude-code", "cursor", "antigravity","generic"]) {
+  for (const profile of ["claude-desktop", "claude-code", "cursor", "antigravity", "generic"]) {
     const entry = JSON.parse(
       await readFile(path.join(root, "integrations/mcp", profile + ".json"), "utf8"),
     ).mcpServers.watchpost;
@@ -149,13 +160,28 @@ try {
         arguments: { level: "debug", apply: true },
       }),
     ]);
-    const names=list.result.tools.map(t=>t.name);for(const n of ["status","doctor","config_validate","queue_stats","storage_stats","get_rule","diagnose_delivery","list_shares","diff_declarative_spec"]){assert.ok(names.includes(n),n)};assert.ok(!names.includes("run_rule"));assert.ok(!names.includes("apply_declarative_spec"));
+    const names = list.result.tools.map((t) => t.name);
+    for (const n of [
+      "status",
+      "doctor",
+      "config_validate",
+      "queue_stats",
+      "storage_stats",
+      "get_rule",
+      "diagnose_delivery",
+      "list_shares",
+      "diff_declarative_spec",
+    ]) {
+      assert.ok(names.includes(n), n);
+    }
+    assert.ok(!names.includes("run_rule"));
+    assert.ok(!names.includes("apply_declarative_spec"));
     assert.equal(JSON.parse(status.result.content[0].text).ready, true);
     assert.ok(resource.result.contents[0].text.includes("backup"));
     assert.ok(prompt.result.messages.length);
     assert.equal(deny.error.code, -32602);
   }
-  await gatewaySmoke({bin,root,temp,data,watch,origin,env,cli,stop,start,mcp,rpc});
+  await gatewaySmoke({ bin, root, temp, data, watch, origin, env, cli, stop, start, mcp, rpc });
   const editArgs = ["mcp", "--url", origin, "--allow-config"];
   const call = (v) => rpc(4, "tools/call", { name: "config_log_level", arguments: v });
   const [pv] = mcp(editArgs, [call({ level: "debug" })]);

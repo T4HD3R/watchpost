@@ -91,8 +91,8 @@ export function BulkOperations({
         </Button>
       </div>
       {plan && (
-        <div role="status">
-          <p>{t("ops.matches", { count: plan.ids.length })}</p>
+        <div>
+          <output className="block">{t("ops.matches", { count: plan.ids.length })}</output>
           <code className="block max-h-16 overflow-auto text-xs">{plan.ids.join(", ")}</code>
           <Button size="xs" disabled={busy || !plan.ids.length} onClick={() => void act(op, true)}>
             {t("ops.applySelection")}
@@ -102,7 +102,7 @@ export function BulkOperations({
           </Button>
         </div>
       )}
-      {message && <p role="status">{message}</p>}
+      {message && <output>{message}</output>}
     </section>
   );
 }
@@ -113,7 +113,7 @@ export function Diagnosis({ id }: { id: string }) {
     queryFn: async () =>
       unwrap(await api.GET("/api/v1/deliveries/{id}/diagnose", { params: { path: { id } } })),
   });
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const x = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(x);
@@ -148,7 +148,7 @@ export function Diagnosis({ id }: { id: string }) {
       ) : q.error ? (
         <p role="alert">{q.error.message}</p>
       ) : (
-        <p role="status">{t("app.loading")}</p>
+        <output>{t("app.loading")}</output>
       )}
     </section>
   );
@@ -193,9 +193,7 @@ export function ProbeRule({ id }: { id: string }) {
           {t("ops.probeDelivery")}
         </Link>
       )}
-      <p role="status" className="text-xs">
-        {text}
-      </p>
+      <output className="text-xs">{text}</output>
     </div>
   );
 }

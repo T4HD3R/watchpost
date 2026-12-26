@@ -101,7 +101,7 @@ export function SharesPage() {
         />
       </div>
       {list.isLoading ? (
-        <p role="status">{t("app.loading")}</p>
+        <output>{t("app.loading")}</output>
       ) : list.error ? (
         <p role="alert">{list.error.message}</p>
       ) : null}

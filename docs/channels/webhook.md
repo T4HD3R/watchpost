@@ -14,7 +14,7 @@ Automatic HTTP redirects (`3xx`) are **strictly disabled** by `SSRFPolicy` to pr
 
 | Field | Type | Default | Secret? | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `url` | `string` | *(required)* | No | Target `http://` or `https://` endpoint URL. |
+| `url` | `string` | *(required)* | **Yes** | The whole endpoint is a credential, including its path and query. |
 | `method` | `string` | `POST` | No | `POST`, `PUT`, `PATCH`, `DELETE`, `GET`, or `HEAD`. |
 | `headers` | `map<string, string>` | `{}` | No | Static custom HTTP headers sent with every request. |
 | `timeout_seconds` | `int` | `30` | No | Response header timeout (request body streams without fixed total timeout, bounded by worker lease context). |
