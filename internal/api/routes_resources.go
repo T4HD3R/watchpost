@@ -40,6 +40,7 @@ func (s *Server) registerMetaAndSettingsRoutes() {
 		Tags:        []string{"System"},
 	}, func(ctx context.Context, _ *struct{}) (*struct {
 		Body struct {
+			RecipientOrigin     string                 `json:"recipient_origin,omitempty"`
 			Product             string                 `json:"product"`
 			Version             string                 `json:"version"`
 			Environment         string                 `json:"environment,omitempty"`
@@ -59,6 +60,7 @@ func (s *Server) registerMetaAndSettingsRoutes() {
 		}
 		resp := &struct {
 			Body struct {
+				RecipientOrigin     string                 `json:"recipient_origin,omitempty"`
 				Product             string                 `json:"product"`
 				Version             string                 `json:"version"`
 				Environment         string                 `json:"environment,omitempty"`
@@ -73,6 +75,7 @@ func (s *Server) registerMetaAndSettingsRoutes() {
 		resp.Body.DryRun = dryRun
 		if p := principalFromCtx(ctx); !p.Anonymous {
 			resp.Body.Environment = s.deps.Config.Environment
+			resp.Body.RecipientOrigin = s.deps.Config.WebOrigin
 			unrestricted := s.deps.Sandbox.Unrestricted()
 			resp.Body.SandboxUnrestricted = &unrestricted
 			resp.Body.WatchRoots = s.deps.Sandbox.Roots()
@@ -1081,11 +1084,12 @@ func (s *Server) registerDeliveryAndEventRoutes() {
 		Summary:     "List deliveries with pagination and filters",
 		Tags:        []string{"Deliveries"},
 	}, func(ctx context.Context, in *struct {
-		Status string `query:"status"`
-		RuleID string `query:"rule_id"`
-		Q      string `query:"q"`
-		Limit  int    `query:"limit"`
-		Offset int    `query:"offset"`
+		Status    string `query:"status"`
+		RuleID    string `query:"rule_id"`
+		ErrorCode string `query:"error_code" maxLength:"128"`
+		Q         string `query:"q"`
+		Limit     int    `query:"limit"`
+		Offset    int    `query:"offset"`
 	}) (*struct {
 		Body struct {
 			Items  []domain.Delivery `json:"items"`
@@ -1098,7 +1102,7 @@ func (s *Server) registerDeliveryAndEventRoutes() {
 		if limit <= 0 {
 			limit = 50
 		}
-		items, total, err := s.deps.Store.ListDeliveriesSearch(ctx, in.Status, in.RuleID, in.Q, limit, in.Offset)
+		items, total, err := s.deps.Store.ListDeliveriesSearch(ctx, in.Status, in.RuleID, in.Q, limit, in.Offset, in.ErrorCode)
 		if err != nil {
 			return nil, mapError(err)
 		}

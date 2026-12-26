@@ -148,6 +148,20 @@ func (s *Server) reconcile(ctx context.Context, in *gitIn, apply bool) (*gitOut,
 			}
 			seen[n] = true
 			current, found := existing[n]
+			if i == 0 {
+				if raw, ok := v["path"]; ok {
+					p, ok := raw.(string)
+					if !ok {
+						return nil, huma.Error422UnprocessableEntity("watch source path must be a string")
+					}
+					safe, err := s.deps.Sandbox.Resolve(p)
+					if err != nil {
+						return nil, mapError(err)
+					}
+					v = maps.Clone(v)
+					v["path"] = safe
+				}
+			}
 			// Treat omissions as "leave alone", not implicit resets.
 			merged := maps.Clone(current)
 			if merged == nil {
@@ -271,11 +285,23 @@ func matchesDeclared(want, have map[string]any) bool {
 	for k, v := range want {
 		actual, ok := have[k]
 		if !ok {
+			switch x := v.(type) {
+			case float64:
+				if x == 0 {
+					continue
+				}
+			case bool:
+				if !x {
+					continue
+				}
+			case string:
+				if x == "" {
+					continue
+				}
+			}
 			return false
 		}
-		a, _ := json.Marshal(v)
-		b, _ := json.Marshal(actual)
-		if !bytes.Equal(a, b) {
+		if !matchesValue(v, actual) {
 			return false
 		}
 	}
@@ -290,4 +316,26 @@ func gitFieldAllowed(group int, key string) bool {
 		"name description enabled trigger_kind watch_source_name path_pattern cron_expression timezone variables priority auto_pause_enabled auto_pause_threshold actions",
 	}
 	return strings.Contains(" "+fields[group]+" ", " "+key+" ")
+}
+
+func matchesValue(want, have any) bool {
+	switch x := want.(type) {
+	case map[string]any:
+		y, ok := have.(map[string]any)
+		return ok && matchesDeclared(x, y)
+	case []any:
+		y, ok := have.([]any)
+		if !ok || len(x) != len(y) {
+			return false
+		}
+		for i := range x {
+			if !matchesValue(x[i], y[i]) {
+				return false
+			}
+		}
+		return true
+	}
+	a, _ := json.Marshal(want)
+	b, _ := json.Marshal(have)
+	return bytes.Equal(a, b)
 }

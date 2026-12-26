@@ -88,7 +88,13 @@ func runCatalog(args []string, stdout, stderr io.Writer) int {
 	}
 	fail := func(e error, code int) int {
 		if *js {
-			_ = json.NewEncoder(stdout).Encode(map[string]any{"ok": false, "operation": op, "code": code, "error": e.Error()})
+			v := map[string]any{"ok": false, "operation": op, "code": code, "error": e.Error()}
+			var remote *operations.RemoteError
+			if errors.As(e, &remote) {
+				v["http_status"] = remote.Status
+				v["error_code"] = remote.Code
+			}
+			_ = json.NewEncoder(stdout).Encode(v)
 		} else {
 			_, _ = fmt.Fprintln(stderr, e)
 		}

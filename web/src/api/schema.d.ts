@@ -621,7 +621,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Get API v1 rules by ID */
+        get: operations["get-api-v1-rules-by-id"];
         /** Update a delivery rule */
         put: operations["rules-update"];
         post?: never;
@@ -2246,6 +2247,7 @@ export interface components {
             dry_run: boolean;
             environment?: string;
             product: string;
+            recipient_origin?: string;
             sandbox_unrestricted?: boolean;
             version: string;
             watch_roots?: string[] | null;
@@ -2516,6 +2518,47 @@ export interface components {
             template_id?: string;
             /** Format: date-time */
             updated_at?: string;
+        };
+        RuleDetail: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/RuleDetail.json
+             */
+            readonly $schema?: string;
+            actions?: components["schemas"]["RuleAction"][] | null;
+            auto_pause_enabled?: boolean;
+            auto_pause_reason?: string;
+            /** Format: int64 */
+            auto_pause_threshold?: number;
+            /** Format: date-time */
+            auto_paused_at?: string;
+            /** Format: int64 */
+            consecutive_failures?: number;
+            /** Format: date-time */
+            created_at?: string;
+            cron_expression?: string;
+            description?: string;
+            enabled: boolean;
+            id?: string;
+            /** Format: date-time */
+            last_run_at?: string;
+            name: string;
+            /** Format: date-time */
+            next_run_at?: string;
+            path_pattern?: string;
+            /** Format: int64 */
+            priority?: number;
+            timezone?: string;
+            /** Format: int64 */
+            total_deliveries?: number;
+            trigger_kind: string;
+            /** Format: date-time */
+            updated_at?: string;
+            variables?: {
+                [key: string]: unknown;
+            };
+            watch_source_id?: string;
         };
         "Rules-deleteResponse": {
             /**
@@ -3757,6 +3800,7 @@ export interface operations {
             query?: {
                 status?: string;
                 rule_id?: string;
+                error_code?: string;
                 q?: string;
                 limit?: number;
                 offset?: number;
@@ -4379,6 +4423,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Rules-validate-cronResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "get-api-v1-rules-by-id": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleDetail"];
                 };
             };
             /** @description Error */

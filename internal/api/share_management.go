@@ -36,6 +36,9 @@ func (s *Server) issueShare(ctx context.Context, id string, indices []int, polic
 	if s.deps.BlobStore == nil {
 		return nil, mapError(domain.ConflictError("artifact storage is unavailable", nil))
 	}
+	if e := s.enforceAPIKeyScope(ctx, p, "POST", "/api/v1/deliveries/"+id+"/attachments/0/share"); e != nil {
+		return nil, mapError(e)
+	}
 	dlv, e := s.deps.Store.GetDelivery(ctx, id)
 	if e != nil {
 		return nil, mapError(e)

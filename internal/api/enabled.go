@@ -8,7 +8,21 @@ import (
 	"github.com/T4HD3R/watchpost/internal/domain"
 )
 
+type ruleDetail struct {
+	domain.Rule
+	Enabled bool `json:"enabled"`
+}
+
 func (s *Server) registerRuleEnabled() {
+	huma.Get(s.huma, "/api/v1/rules/{id}", func(ctx context.Context, in *struct {
+		ID string `path:"id"`
+	}) (*struct{ Body ruleDetail }, error) {
+		r, e := s.deps.Store.GetRule(ctx, in.ID)
+		if e != nil {
+			return nil, mapError(e)
+		}
+		return &struct{ Body ruleDetail }{ruleDetail{r, r.Enabled}}, nil
+	})
 	huma.Post(s.huma, "/api/v1/rules/{id}/enabled", func(ctx context.Context, in *struct {
 		ID   string `path:"id"`
 		Body struct {

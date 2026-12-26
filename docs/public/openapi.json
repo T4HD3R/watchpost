@@ -2769,6 +2769,9 @@
           "product": {
             "type": "string"
           },
+          "recipient_origin": {
+            "type": "string"
+          },
           "sandbox_unrestricted": {
             "type": "boolean"
           },
@@ -3535,6 +3538,108 @@
         },
         "required": [
           "channel_id"
+        ],
+        "type": "object"
+      },
+      "RuleDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/RuleDetail.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/RuleAction"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "auto_pause_enabled": {
+            "type": "boolean"
+          },
+          "auto_pause_reason": {
+            "type": "string"
+          },
+          "auto_pause_threshold": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "auto_paused_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "consecutive_failures": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "cron_expression": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "last_run_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "next_run_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "path_pattern": {
+            "type": "string"
+          },
+          "priority": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "total_deliveries": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "trigger_kind": {
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "variables": {
+            "additionalProperties": {},
+            "type": "object"
+          },
+          "watch_source_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "enabled",
+          "name",
+          "trigger_kind"
         ],
         "type": "object"
       },
@@ -5970,6 +6075,15 @@
           {
             "explode": false,
             "in": "query",
+            "name": "error_code",
+            "schema": {
+              "maxLength": 128,
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
             "name": "q",
             "schema": {
               "type": "string"
@@ -6851,6 +6965,42 @@
         "tags": [
           "Rules"
         ]
+      },
+      "get": {
+        "operationId": "get-api-v1-rules-by-id",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleDetail"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Get API v1 rules by ID"
       },
       "put": {
         "operationId": "rules-update",

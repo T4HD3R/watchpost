@@ -23,6 +23,7 @@ RUN go mod download
 
 COPY cmd/ ./cmd/
 COPY internal/ ./internal/
+COPY skills/ ./skills/
 COPY --from=web-builder /src/internal/webui/dist ./internal/webui/dist
 
 RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath \

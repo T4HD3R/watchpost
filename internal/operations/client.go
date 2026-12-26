@@ -61,7 +61,15 @@ func (c Client) request(ctx context.Context, method, path string, body any, auth
 	}
 	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return nil, fmt.Errorf("%s: HTTP %d; check readiness, token role and rule scope", path, resp.StatusCode)
+		var wire struct {
+			Code string `json:"code"`
+		}
+		_ = json.NewDecoder(io.LimitReader(resp.Body, 8192)).Decode(&wire)
+		code := ""
+		if len(wire.Code) <= 72 && strings.HasPrefix(wire.Code, "ERR_") && strings.Trim(wire.Code, "ABCDEFGHIJKLMNOPQRSTUVWXYZ_0123456789") == "" {
+			code = wire.Code
+		}
+		return nil, &RemoteError{Status: resp.StatusCode, Code: code}
 	}
 	if resp.StatusCode == 204 {
 		return map[string]any{"applied": true}, nil
@@ -103,3 +111,13 @@ func (c Client) Share(ctx context.Context, id string, index, ttl int, apply bool
 	return result, nil
 }
 func Doctor(cfg config.Config) map[string]any { return Inspect(cfg, false) }
+
+// RemoteError exposes stable codes without reflecting arbitrary, potentially secret response text.
+type RemoteError struct {
+	Status int
+	Code   string
+}
+
+func (e *RemoteError) Error() string {
+	return fmt.Sprintf("HTTP %d %s; check the target, token role, rule scope and current state", e.Status, e.Code)
+}

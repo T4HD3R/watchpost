@@ -30,6 +30,7 @@ import (
 	"github.com/T4HD3R/watchpost/internal/queue"
 	"github.com/T4HD3R/watchpost/internal/security"
 	"github.com/T4HD3R/watchpost/internal/watcher"
+	"github.com/T4HD3R/watchpost/skills"
 )
 
 func (s *Server) registerGatewayRoutes() {
@@ -49,6 +50,14 @@ func (s *Server) registerGatewayRoutes() {
 		_, _ = w.Write(portalScript)
 	})
 
+	// These two fixed, version-matched resources are public documentation, never executable tools.
+	for _, spec := range []struct{ name, body string }{{"ops", skills.Ops}, {"integrate", skills.Integrate}} {
+		s.router.Get("/share-assets/skills/"+spec.name+".md", func(w http.ResponseWriter, _ *http.Request) {
+			w.Header().Set("Content-Type", "text/markdown; charset=utf-8")
+			w.Header().Set("Content-Disposition", "attachment; filename=watchpost-"+spec.name+"-SKILL.md")
+			_, _ = io.WriteString(w, spec.body)
+		})
+	}
 	// 2. Operator Retained Snapshot Download (GET /api/v1/deliveries/{id}/attachments/{index}/download).
 	s.router.Get("/api/v1/deliveries/{id}/attachments/{index}/download", admit(s.handleDeliveryAttachmentDownload))
 

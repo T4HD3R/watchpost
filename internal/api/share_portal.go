@@ -114,7 +114,7 @@ func (s *Server) handleUnlock(w http.ResponseWriter, r *http.Request) {
 	}
 	if !s.unlock.allow(s.deps.Auth.ExtractClientIP(r), now) {
 		w.Header().Set("Retry-After", "60")
-		http.Error(w, "Too many attempts. Retry in one minute.", http.StatusTooManyRequests)
+		s.renderPortal(w, r, false)
 		return
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, 2048)
@@ -127,7 +127,7 @@ func (s *Server) handleUnlock(w http.ResponseWriter, r *http.Request) {
 		defer func() { <-s.unlock.slots }()
 	default:
 		w.Header().Set("Retry-After", "2")
-		http.Error(w, "Please retry shortly.", http.StatusTooManyRequests)
+		s.renderPortal(w, r, false)
 		return
 	}
 	if !security.VerifyPassword(r.PostForm.Get("password"), sd.PasswordHash) {
@@ -151,7 +151,7 @@ type portalFile struct {
 }
 type shareView struct {
 	Unlock, Language, Brand, Logo, Title, Lead, State, Until, Expiry, Count, Archive, AltLang, Footer, Label string
-	ZH, Locked, Available, BadPassword                                                                       bool
+	ZH, Locked, Available, BadPassword, Protected, Backoff                                                   bool
 	Files                                                                                                    []portalFile
 }
 
@@ -196,6 +196,7 @@ func (s *Server) renderPortal(w http.ResponseWriter, r *http.Request, bad bool) 
 		if e == nil {
 			now := s.deps.Store.Clock().Now()
 			v.State = shareState(sd, now)
+			v.Protected = sd.PasswordHash != ""
 			status = 410
 			if v.State == "ready" {
 				if !s.unlocked(r, sd) {
@@ -254,6 +255,10 @@ func (s *Server) renderPortal(w http.ResponseWriter, r *http.Request, bad bool) 
 		v.Lead = tr("The file is no longer retained.", "文件已不再保留。")
 	default:
 		v.Lead = tr("This link is unavailable.", "此链接不可用。")
+	}
+	if h.Get("Retry-After") != "" {
+		status = http.StatusTooManyRequests
+		v.Backoff = true
 	}
 	w.WriteHeader(status)
 	_ = shareTemplate.Execute(w, v)

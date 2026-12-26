@@ -10,3 +10,8 @@ web/playwright-report
 playwright
 internal/webui/dist/*
 !internal/webui/dist/.gitkeep
+
+.localtools
+docs/node_modules
+docs/.vitepress/dist
+docs/.vitepress/cache

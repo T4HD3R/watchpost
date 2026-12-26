@@ -919,7 +919,7 @@ func (s *Store) ListDeliveries(ctx context.Context, status, ruleID string, limit
 	return s.ListDeliveriesSearch(ctx, status, ruleID, "", limit, offset)
 }
 
-func (s *Store) ListDeliveriesSearch(ctx context.Context, status, ruleID, q string, limit, offset int) ([]domain.Delivery, int, error) {
+func (s *Store) ListDeliveriesSearch(ctx context.Context, status, ruleID, q string, limit, offset int, codes ...string) ([]domain.Delivery, int, error) {
 	if limit <= 0 || limit > 200 {
 		limit = 50
 	}
@@ -935,6 +935,10 @@ func (s *Store) ListDeliveriesSearch(ctx context.Context, status, ruleID, q stri
 	if ruleID != "" {
 		where += " AND rule_id = ?"
 		args = append(args, ruleID)
+	}
+	if len(codes) > 0 && codes[0] != "" {
+		where += " AND last_error_code = ?"
+		args = append(args, codes[0])
 	}
 	if trimmed := strings.TrimSpace(q); trimmed != "" {
 		like := "%" + trimmed + "%"

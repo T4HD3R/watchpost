@@ -248,6 +248,16 @@ func (s *Server) enforceAPIKeyScope(ctx context.Context, p auth.Principal, metho
 		return false
 	}
 
+	// A scoped credential may identify itself, not enumerate other accounts or rules.
+	if method == http.MethodGet && trimmed == "/auth/me" {
+		return nil
+	}
+	if !p.IngestOnly && method == http.MethodGet && len(parts) == 2 && parts[0] == "rules" && allowedRule(parts[1]) {
+		return nil
+	}
+	if !p.IngestOnly && method == http.MethodPost && trimmed == "/shares" {
+		return nil
+	} // issueShare rechecks the body-selected delivery scope; multipart forbids scoped keys.
 	// Strictly allow POST /api/v1/rules/{id}/ingest, POST /api/v1/rules/{id}/run, and GET /api/v1/deliveries/{id}.
 	if method == http.MethodPut && len(parts) == 4 && parts[0] == "rules" && parts[2] == "upload" && allowedRule(parts[1]) {
 		return nil
@@ -259,7 +269,7 @@ func (s *Server) enforceAPIKeyScope(ctx context.Context, p auth.Principal, metho
 		return domain.ForbiddenError("API key is not authorized for this rule")
 	}
 	if (method == http.MethodGet || method == http.MethodPost) && len(parts) >= 2 && parts[0] == "deliveries" {
-		isInspect := method == http.MethodGet && len(parts) == 2
+		isInspect := method == http.MethodGet && (len(parts) == 2 || (!p.IngestOnly && len(parts) == 3 && parts[2] == "diagnose"))
 		isAttDownload := method == http.MethodGet && len(parts) == 5 && parts[2] == "attachments" && parts[4] == "download"
 		isAttTicket := method == http.MethodPost && len(parts) == 5 && parts[2] == "attachments" && parts[4] == "ticket"
 		isShare := !p.IngestOnly && method == http.MethodPost && len(parts) == 5 && parts[2] == "attachments" && parts[4] == "share"
