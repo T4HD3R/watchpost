@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { useData } from "vitepress";
+import { useData, withBase } from "vitepress";
 
 const { page, frontmatter, theme, lang } = useData();
 const isZh = computed(() => lang.value.startsWith("zh"));
-const copied = ref(false);
+const copied = ref<"" | "markdown" | "prompt">("");
+let timer: ReturnType<typeof setTimeout> | undefined;
 
 interface SidebarItem {
   text?: string;
@@ -13,7 +14,12 @@ interface SidebarItem {
 }
 
 function normalizePath(path: string): string {
-  return path.replace(/\.md$/, "").replace(/\/index$/, "").replace(/\/+$/, "") || "/";
+  return (
+    path
+      .replace(/\.md$/, "")
+      .replace(/\/index$/, "")
+      .replace(/\/+$/, "") || "/"
+  );
 }
 
 const sectionLabel = computed(() => {
@@ -33,36 +39,61 @@ const sectionLabel = computed(() => {
   return "";
 });
 
-async function copyPageText() {
-  if (typeof window === "undefined" || !navigator.clipboard) return;
-  const docEl = document.querySelector(".vp-doc");
-  if (!docEl) return;
-  const title = page.value.title ? `# ${page.value.title}\n\n` : "";
-  const url = `${window.location.origin}${window.location.pathname}\n\n`;
-  const text = (docEl as HTMLElement).innerText?.trim() ?? "";
+const fallback = ref("");
+async function copyPageText(mode: "markdown" | "prompt" = "markdown") {
+  fallback.value = "";
+  copied.value = "";
   try {
-    await navigator.clipboard.writeText(`${title}${url}${text}`);
-    copied.value = true;
-    window.setTimeout(() => {
-      copied.value = false;
-    }, 1800);
+    const source = new URL(withBase("/manual/" + page.value.relativePath), window.location.origin)
+      .href;
+    const res = await fetch(source);
+    if (!res.ok) throw Error("HTTP " + res.status);
+    const body = await res.text();
+    const text =
+      mode === "markdown"
+        ? body
+        : (isZh.value
+            ? "根据此版本手册执行只读检查。列出变更预演、验证与回滚步骤，不要输出密钥。"
+            : "Use this release-matched manual for read-only checks. Preview mutations, verification and rollback; never expose secrets.") +
+          "\n" +
+          source +
+          "\n\n" +
+          body;
+    try {
+      await navigator.clipboard.writeText(text);
+      copied.value = mode;
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => (copied.value = ""), 1800);
+    } catch {
+      fallback.value = text;
+    }
   } catch {
-    // Clipboard access may be blocked in insecure contexts.
+    fallback.value = isZh.value
+      ? "无法读取同版本 Markdown。请刷新后重试。"
+      : "Release-matched Markdown is unavailable. Refresh and retry.";
   }
 }
 </script>
 
 <template>
-  <div v-if="sectionLabel" class="wp-doc-eyebrow">
+  <div v-if="frontmatter.layout !== 'home' && !page.isNotFound" class="wp-doc-eyebrow">
     <span class="wp-doc-eyebrow-cat">{{ sectionLabel }}</span>
     <button
       type="button"
       class="wp-doc-copy-btn"
-      :aria-label="isZh ? '复制本页正文' : 'Copy page content'"
-      @click="copyPageText"
+      :aria-label="isZh ? '复制本页 Markdown' : 'Copy page Markdown'"
+      @click="copyPageText('markdown')"
     >
-      <svg v-if="!copied" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <rect x="5.5" y="5.5" width="7.5" height="8" rx="1" stroke="currentColor" stroke-width="1.3" />
+      <svg v-if="copied !== 'markdown'" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <rect
+          x="5.5"
+          y="5.5"
+          width="7.5"
+          height="8"
+          rx="1"
+          stroke="currentColor"
+          stroke-width="1.3"
+        />
         <path
           d="M10.5 5.5V3.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6.5a1 1 0 0 0 1 1h2"
           stroke="currentColor"
@@ -78,8 +109,31 @@ async function copyPageText() {
           stroke-linejoin="round"
         />
       </svg>
-      <span>{{ copied ? (isZh ? "已复制" : "Copied") : isZh ? "复制页面" : "Copy page" }}</span>
-    </button>
+      <span>{{
+        copied === "markdown"
+          ? isZh
+            ? "已复制"
+            : "Copied"
+          : isZh
+            ? "复制 Markdown"
+            : "Copy Markdown"
+      }}</span></button
+    ><button class="wp-doc-copy-btn" type="button" @click="copyPageText('prompt')">
+      {{
+        copied === "prompt"
+          ? isZh
+            ? "已复制"
+            : "Copied"
+          : isZh
+            ? "复制 AI 提示词"
+            : "Copy AI prompt"
+      }}</button
+    ><textarea
+      v-if="fallback"
+      readonly
+      :value="fallback"
+      :aria-label="isZh ? '复制文本' : 'Copy text'"
+    />
   </div>
 </template>
 
@@ -87,7 +141,8 @@ async function copyPageText() {
 .wp-doc-eyebrow {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  justify-content: flex-start;
   gap: 1rem;
   margin-bottom: 0.75rem;
 }

@@ -299,7 +299,7 @@ onUnmounted(() => {
           {{ sc.tab }}
         </button>
       </div>
-      <span class="wp-trace-label">{{ isZh ? "投递追踪" : "TRACE" }}</span>
+      <span class="wp-trace-label">{{ isZh ? "示例追踪" : "Example trace" }}</span>
     </div>
 
     <div
@@ -312,7 +312,7 @@ onUnmounted(() => {
       <div class="wp-trace-source">
         <div class="wp-trace-meta-row">
           <span class="wp-trigger-meta">{{ activeScenario.triggerBadge }}</span>
-          <span class="wp-captured-tag">{{ isZh ? "已捕获" : "CAPTURED" }}</span>
+          <span class="wp-captured-tag">{{ isZh ? "已捕获" : "Captured" }}</span>
         </div>
         <div class="wp-file-row">
           <svg class="wp-file-glyph" viewBox="0 0 18 18" fill="none" aria-hidden="true">

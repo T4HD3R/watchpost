@@ -53,7 +53,15 @@
 
 **Give an agent:** “Read the [Watchpost operations skill](skills/watchpost-ops/SKILL.md) for this revision, start the selected host on loopback, verify readiness and one controlled delivery, preview changes and report without secrets.”
 
-[Production deployment](docs/operations/deployment.md) · [Offline recovery](docs/operations/recovery.md) · [MCP client profiles](integrations/mcp)
+[Production deployment](docs/guide/installation.md) · [Offline recovery](docs/operations/recovery.md) · [MCP client profiles](integrations/mcp) · [Acceptance and reproduction](engineering/GATEWAY-ACCEPTANCE.md)
+
+Controlled handoff and resumable transfer:
+
+```sh
+watchpost quick-share ./report.pdf --ttl 1h --max-downloads 1 --password-env SHARE_PASSWORD
+watchpost push ./release.tar --rule "$RULE_ID" --dry-run --json
+watchpost skill integrate
+```
 
 ## Why Watchpost?
 

@@ -1,5 +1,5 @@
 ---
-description: "Operate Watchpost in production with health probes, 8 custom Prometheus metrics, bypass status alerts, audit logs, CAS storage GC, and consistent SQLite backup and restore procedures."
+description: "Operate Watchpost in production with health probes, project-specific Prometheus metrics, bypass status alerts, audit logs, CAS storage GC, and consistent SQLite backup and restore procedures."
 ---
 
 # Observability & Maintenance
@@ -17,7 +17,7 @@ Healthy `GET /healthz` and `GET /readyz` requests are intentionally omitted from
 
 ## Prometheus Metrics (`GET /metrics`)
 
-Watchpost exports Go runtime metrics, process collectors, and **8 custom `watchpost_*` metrics** from an isolated Prometheus registry (`internal/metrics/metrics.go`):
+Watchpost exports Go runtime metrics, process collectors, and **project-specific `watchpost_*` metrics** from an isolated Prometheus registry (`internal/metrics/metrics.go`):
 
 | Metric Name | Type | Labels | Description |
 | :--- | :--- | :--- | :--- |
@@ -126,3 +126,27 @@ To migrate rules, channels, templates, and watch sources across environments wit
 ## Streaming pressure
 
 `watchpost_transfers_active` counts occupied raw-transfer slots. `watchpost_transfers_rejected_total` counts requests shed at saturation. Honor Retry-After on 429; inspect disk and egress before raising concurrency.
+
+## Transfer pressure and operator alerts
+
+Scrape the protected metrics endpoint with a separate credential. Load the release-matched rule file in your Prometheus rule_files configuration. Alertmanager routes the resulting alerts, not the YAML rule file itself. The active gauge measures admitted transfers, not all sockets; busy responses include retry guidance.
+
+```yaml
+groups:
+  - name: watchpost-delivery
+    rules:
+      - alert: WatchpostUnreachable
+        expr: up{job="watchpost"} == 0
+        for: 5m
+        labels: { severity: warning }
+        annotations: { summary: "Watchpost scrape failed; verify readiness and scrape credentials." }
+      - alert: WatchpostTransferPressure
+        expr: increase(watchpost_transfers_rejected_total[5m]) > 0
+        for: 5m
+        labels: { severity: warning }
+        annotations: { summary: "Transfer slots are busy; inspect active transfers and client retry behavior." }
+      - alert: WatchpostRuleAutoPaused
+        expr: increase(watchpost_rule_auto_pauses_total[10m]) > 0
+        labels: { severity: warning }
+        annotations: { summary: "A rule paused following failures; diagnose a failed delivery before probing." }
+```

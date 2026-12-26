@@ -6,6 +6,36 @@ description: "Watchpost 命令行工具参考：serve 启动、check 配置自�
 
 Watchpost 编译为单个自包含可执行文件（`cmd/watchpost/main.go`）。不带参数直接运行 `watchpost` 等同于 `watchpost serve`。
 
+## 选择命令
+
+本地命令检查当前主机；远程命令只访问指定实例。先区分目标，再复制命令。除非需要外部接收方参与，测试请使用回环实例和演练投递。
+
+| 任务 | 命令 |
+| --- | --- |
+| 运行与自检 | `serve`、`check`、`config validate`、`doctor --sqlite-check`、`status`、`version` |
+| 登录上下文 | `login --url ORIGIN --token-stdin --apply`、`whoami`、`logout --apply` |
+| 文件进入系统 | `push FILE --rule ID`、`quick-share FILE --ttl 1h`；管道输入用 `- --name NAME` |
+| 受控交付 | `share --delivery ID --index N`；`shares list/create/extend/revoke` |
+| 规则与渠道 | `rules list/get/run/enable/disable/resume`；`channels list/test`；`sources list`、`templates list` |
+| 发送记录 | `deliveries list/get/diagnose/retry/cancel/bulk-retry/bulk-cancel`；`queue stats`、`events list`、`audit list` |
+| 治理 | `storage stats/gc`、`keys list/create/revoke`、`backup`、`restore` |
+| 配置即代码 | `export -o NEW.yaml`、`diff -f SPEC`、`apply -f SPEC --plan-hash HASH --apply` |
+| 给 Agent | `skill ops`、`skill integrate`、`mcp --profile readonly/operator/admin` |
+
+斜线分隔的选项每次只选一个，例如 `watchpost shares list --status active --json`。令牌从标准输入、密钥管理器或 `WATCHPOST_CLIENT_TOKEN` 提供。项目配置、命令参数和系统日志不应包含令牌、交付口令或私有收件链接。
+
+```sh
+watchpost whoami --json
+watchpost rules get --id "$RULE_ID" --json
+watchpost push ./release.tar --rule "$RULE_ID" --dry-run --json
+watchpost push ./release.tar --rule "$RULE_ID" --apply --json
+watchpost deliveries diagnose --id "$DELIVERY_ID" --json
+watchpost deliveries bulk-retry --body '{"status":"failed"}' --dry-run --json
+watchpost deliveries bulk-retry --body '{"status":"failed"}' --plan-hash "$HASH" --apply --json
+```
+
+对普通文件，超过 16 MiB 时自动分片。网络中断后用同一文件与返回的会话 ID 加 `--resume`；管道不能倒带，输入流中断后需由生产者重新发送。表格模式不依赖颜色。机器模式下普通操作以 `ok/operation/result` 返回；`openapi` 与 MCP 的 stdout 是各自协议，`skill` 不加 `--json` 时输出原始 Markdown。不要把进程退出码当成投递成功：队列接受与下游送达是两个事件。用投递 ID 查询最终状态和尝试记录。
+
 ## 子命令一览 {#command-overview}
 
 ```text

@@ -263,3 +263,16 @@ func main() {
 	}
 }
 ```
+
+
+## Raw PUT and resumable sessions
+
+Use a scoped bearer token over HTTPS. For a regular file above 16 MiB the CLI negotiates 8 MiB chunks; use stdin for a non-resumable stream. PATCH must match the durable offset and use application/offset+octet-stream. HEAD does not advance it. Complete validates an optional declared SHA-256 before issuing a share or enqueuing a rule; replaying completion returns the same result. Sessions expire after 24 hours idle. The protocol is inspired by tus offsets but is not a tus server.
+
+```text
+PUT /api/v1/rules/{id}/upload/{filename}
+POST /api/v1/uploads            {rule_id | quick_share, filename, size, sha256?}
+HEAD /api/v1/uploads/{id}        → Upload-Offset, Upload-Length
+PATCH /api/v1/uploads/{id}       + Upload-Offset; max 8 MiB
+POST /api/v1/uploads/{id}/complete
+```

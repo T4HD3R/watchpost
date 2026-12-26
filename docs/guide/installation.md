@@ -6,6 +6,8 @@ description: "Production deployment guide for Watchpost: prebuilt static binarie
 
 Watchpost ships as a zero-CGO single binary for Linux, macOS, and Windows (`amd64` and `arm64`) and as a hardened, multi-architecture container image on GitHub Container Registry.
 
+> **Choose the right revision:** Tagged downloads below are release examples. To test managed shares, GitOps and MCP profiles documented for `develop`, build this branch from source; do not assume an older image contains these features.
+
 ## Option 1: Prebuilt Release Binaries
 
 Every tagged release (`v*`) publishes archives via GoReleaser with SHA-256 checksums (`checksums.txt`):
@@ -107,64 +109,22 @@ Because the container runs as UID/GID `10001:10001`, ensure any bind-mounted `./
 
 ## Option 3: Linux systemd Service
 
-Create a dedicated system user and directories:
+Use the unit shipped with this binary. It reports readiness, reload and shutdown state and enables the systemd watchdog.
 
-```bash
-sudo useradd --system --no-create-home --shell /usr/sbin/nologin watchpost
-sudo mkdir -p /var/lib/watchpost/data /var/lib/watchpost/watch /etc/watchpost
-sudo chown -R watchpost:watchpost /var/lib/watchpost
-```
-
-Write `/etc/watchpost/watchpost.env` (`chmod 0600`):
-
-```ini
-WATCHPOST_ENVIRONMENT=production
-WATCHPOST_HTTP_ADDR=127.0.0.1:8080
-WATCHPOST_DATA_DIR=/var/lib/watchpost/data
-WATCHPOST_WATCH_ROOTS=/var/lib/watchpost/watch
-WATCHPOST_WEB_ORIGIN=https://watchpost.example.com
-WATCHPOST_TRUSTED_PROXIES=127.0.0.1/32,::1/128
-WATCHPOST_LOG_FORMAT=json
-```
-
-Create `/etc/systemd/system/watchpost.service`:
-
-```ini
-[Unit]
-Description=Watchpost File & Artifact Delivery Gateway
-After=network-online.target
-Wants=network-online.target
-
-[Service]
-Type=simple
-User=watchpost
-Group=watchpost
-EnvironmentFile=/etc/watchpost/watchpost.env
-ExecStart=/usr/local/bin/watchpost serve
-Restart=on-failure
-RestartSec=5s
-TimeoutStopSec=25s
-
-# Systemd sandboxing
-NoNewPrivileges=true
-PrivateTmp=true
-ProtectSystem=strict
-ProtectHome=true
-ReadWritePaths=/var/lib/watchpost/data
-ReadOnlyPaths=/var/lib/watchpost/watch
-CapabilityBoundingSet=
-LockPersonality=true
-
-[Install]
-WantedBy=multi-user.target
-```
-
-Enable and start the service:
-
-```bash
+```sh
+sudo install -m 0755 bin/watchpost /usr/local/bin/watchpost
+sudo install -m 0644 deploy/watchpost.service /etc/systemd/system/watchpost.service
+sudo install -d -m 0755 /etc/watchpost
+sudoedit /etc/watchpost/environment
 sudo systemctl daemon-reload
 sudo systemctl enable --now watchpost
-sudo cat /var/lib/watchpost/data/.setup.token
+systemctl status watchpost --no-pager
+```
+
+Set the public HTTPS origin in the environment file. Do not put bootstrap credentials in the service unit.
+
+```ini
+WATCHPOST_WEB_ORIGIN=https://files.example.org
 ```
 
 ## Reverse Proxy Configuration
@@ -225,7 +185,7 @@ Prerequisites:
 - **Node.js 24+** and **pnpm 12+**
 
 ```bash
-git clone https://github.com/T4HD3R/watchpost.git
+git clone --branch develop --single-branch https://github.com/T4HD3R/watchpost.git
 cd watchpost
 
 pnpm --dir web install --frozen-lockfile
@@ -237,3 +197,12 @@ node scripts/build.mjs
 ```
 
 `scripts/build.mjs` works identically on Linux, macOS, and Windows and supports `--go-only`, `--ui-only`, `--version <ver>`, and `--output <path>`. On Unix systems, `make build` is also available.
+
+
+## Upgrade from the previous release
+
+The native bind default is now **127.0.0.1:8080**. Explicitly configure a private interface when a separate proxy/container must connect. The Compose example publishes to loopback; the container itself still listens on all interfaces. Review unknown YAML fields, malformed environment overrides and invalid limits offline with `watchpost config validate --json` before replacing the binary. Existing download and API routes remain in place. This development revision adds Goose migrations 5–7 for shares, resumable sessions and configuration revisions. Stop the old process, verify an offline backup, start one new binary, and check readiness. For a binary downgrade restore the pre-upgrade backup into a fresh directory; do not run an older binary against an upgraded live database.
+
+Unix SIGHUP reloads only `log_level` from the configured file. A simultaneous restart-only change rejects the entire reload; process environment does not change on SIGHUP. Send SIGTERM to drain; do not use SIGKILL for routine restarts. See [recovery](../operations/recovery) before upgrades.
+
+<DeployConfigBuilder />

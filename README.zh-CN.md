@@ -53,7 +53,15 @@
 
 **发给 AI：**「读取同版本的 [Watchpost 运维 Skill](skills/watchpost-ops/SKILL.md)，在指定主机回环地址启动，验证就绪和一次测试投递；变更先预演，汇报中不要包含密钥。」
 
-[生产部署](docs/zh/operations/deployment.md) · [备份恢复](docs/zh/operations/recovery.md) · [MCP 客户端配置](integrations/mcp)
+[生产部署](docs/zh/guide/installation.md) · [备份恢复](docs/zh/operations/recovery.md) · [MCP 客户端配置](integrations/mcp) · [工程验收与复现](engineering/GATEWAY-ACCEPTANCE.md)
+
+受控交付与分片直传：
+
+```sh
+watchpost quick-share ./report.pdf --ttl 1h --max-downloads 1 --password-env SHARE_PASSWORD
+watchpost push ./release.tar --rule "$RULE_ID" --dry-run --json
+watchpost skill integrate
+```
 
 ## 为什么选择 Watchpost？
 

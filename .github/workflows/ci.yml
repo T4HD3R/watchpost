@@ -45,6 +45,11 @@ jobs:
       - name: Run Go unit tests
         run: go test -count=1 ./...
 
+      - name: Verify the full 2 GiB transfer and streaming ZIP heap ceiling
+        env:
+          WATCHPOST_TEST_2GIB: "1"
+        run: go test -v -count=1 ./internal/app -run "^TestStreamingHeapBudget$"
+
       - name: Run Go tests under the race detector
         run: go test -race -count=1 ./...
 

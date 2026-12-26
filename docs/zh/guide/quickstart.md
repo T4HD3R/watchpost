@@ -6,7 +6,7 @@ description: "一分钟内从零启动 Watchpost，完成管理员初始化、�
 
 本指南带你在一分钟内跑通 Watchpost 的首次端到端文件投递。
 
-已有二进制时，只需 `watchpost serve`，打开 http://127.0.0.1:8080 ；另开终端执行 `watchpost status --json`。完成首次投递另需配置目的地。[systemd、Docker 与 TLS 反代](../operations/deployment)。
+已有二进制时，只需 `watchpost serve`，打开 http://127.0.0.1:8080 ；另开终端执行 `watchpost status --json`。完成首次投递另需配置目的地。[systemd、Docker 与 TLS 反代](./installation)。
 
 ## 第一步：启动 Watchpost {#step-1-start-watchpost}
 
@@ -27,7 +27,7 @@ watchpost serve \
 ```
 
 ```bash [Docker Compose（生产安全加固）]
-git clone https://github.com/T4HD3R/watchpost.git
+git clone --branch develop --single-branch https://github.com/T4HD3R/watchpost.git
 cd watchpost/deploy
 mkdir -p watch
 docker compose up -d

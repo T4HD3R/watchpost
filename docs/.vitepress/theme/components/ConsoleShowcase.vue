@@ -6,7 +6,7 @@ const { lang } = useData();
 const isZh = computed(() => lang.value.startsWith("zh"));
 
 interface ShowcaseTab {
-  id: "dashboard" | "channels" | "studio" | "deliveries";
+  id: "dashboard" | "channels" | "studio" | "deliveries" | "shares" | "agent" | "portal";
   label: string;
   caption: string;
   urlPath: string;
@@ -18,30 +18,47 @@ const tabs = computed<ShowcaseTab[]>(() =>
         {
           id: "dashboard",
           label: "实时总览仪表盘",
-          caption:
-            "一眼掌握投递成功率、7 日趋势、队列状态与最新落盘文件动态，无需外挂监控面板。",
-          urlPath: "console.watchpost.app / dashboard",
+          caption: "一眼掌握投递成功率、7 日趋势、队列状态与最新落盘文件动态，无需外挂监控面板。",
+          urlPath: "/dashboard",
         },
         {
           id: "channels",
           label: "12 渠道与健康度",
           caption:
             "集中管理邮件、飞书、钉钉、Slack、Discord、Telegram、S3 与 Webhook，一键连通性测试与限流。",
-          urlPath: "console.watchpost.app / channels",
+          urlPath: "/channels",
         },
         {
           id: "studio",
           label: "5 平台消息工作台",
           caption:
             "一份模板实时预览 Slack、飞书、钉钉、Discord、Telegram 原生卡片与下载按钮，零手写 JSON。",
-          urlPath: "console.watchpost.app / templates",
+          urlPath: "/templates",
         },
         {
           id: "deliveries",
           label: "投递审计与回溯",
           caption:
             "按规则、渠道与状态精准检索每一次投递，查看尝试明细、失败原因并支持一键安全重试。",
-          urlPath: "console.watchpost.app / deliveries",
+          urlPath: "/deliveries",
+        },
+        {
+          id: "shares",
+          label: "交付链接",
+          caption: "按状态查找、延期或撤回链接，无需保存收件人的访问凭证。",
+          urlPath: "/shares",
+        },
+        {
+          id: "agent",
+          label: "AI 与 CLI",
+          caption: "先验证只读接入，然后为具体规则授权。配置文件不含凭证。",
+          urlPath: "/settings",
+        },
+        {
+          id: "portal",
+          label: "收件人交付页",
+          caption: "收件人可逐个下载文件、获取整包或检查校验和，无须进入控制台。",
+          urlPath: "/share/…",
         },
       ]
     : [
@@ -50,28 +67,49 @@ const tabs = computed<ShowcaseTab[]>(() =>
           label: "Live Dashboard",
           caption:
             "Track delivery health, 7-day volume curves, active rules, and recent file activity in one built-in console.",
-          urlPath: "console.watchpost.app / dashboard",
+          urlPath: "/dashboard",
         },
         {
           id: "channels",
           label: "12 Channels & Health",
           caption:
             "Manage Email, Slack, Feishu, DingTalk, Discord, Telegram, S3/R2, and Webhooks with live tests and rate limits.",
-          urlPath: "console.watchpost.app / channels",
+          urlPath: "/channels",
         },
         {
           id: "studio",
           label: "5-Platform Format Studio",
           caption:
             "Author one structured card or Markdown template and preview native output across 5 chat platforms live.",
-          urlPath: "console.watchpost.app / templates",
+          urlPath: "/templates",
         },
         {
           id: "deliveries",
           label: "Delivery Audit Trail",
           caption:
             "Inspect every delivery attempt, filter by rule or channel driver, review failures, and trigger safe retries.",
-          urlPath: "console.watchpost.app / deliveries",
+          urlPath: "/deliveries",
+        },
+        {
+          id: "shares",
+          label: "Shared links",
+          caption:
+            "Review access, extend a deadline or revoke a link without retaining its bearer URL.",
+          urlPath: "/shares",
+        },
+        {
+          id: "agent",
+          label: "AI & CLI",
+          caption:
+            "Start with read-only diagnostics and grant a client access to one rule. Keep credentials out of project files.",
+          urlPath: "/settings",
+        },
+        {
+          id: "portal",
+          label: "Recipient portal",
+          caption:
+            "Download individual files or a ZIP and verify checksums without signing into the console.",
+          urlPath: "/share/…",
         },
       ],
 );
@@ -128,11 +166,7 @@ const darkSrc = computed(() => {
       </button>
     </div>
 
-    <div
-      id="wp-console-panel"
-      role="tabpanel"
-      :aria-labelledby="`wp-console-tab-${activeTab.id}`"
-    >
+    <div id="wp-console-panel" role="tabpanel" :aria-labelledby="`wp-console-tab-${activeTab.id}`">
       <p class="wp-console-caption">{{ activeTab.caption }}</p>
 
       <div class="wp-console-frame">

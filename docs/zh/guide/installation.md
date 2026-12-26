@@ -6,6 +6,8 @@ description: "Watchpost 生产部署指南：预编译静态二进制、多架�
 
 Watchpost 为 Linux、macOS 和 Windows（`amd64` 与 `arm64`）提供零 CGO 静态单文件二进制，并在 GitHub Container Registry（GHCR）持续发布安全加固的多架构容器镜像。
 
+> **版本说明：** 下列发布包示例用于已发布版本。本页的受控分享、GitOps 与三档 MCP 针对当前 `develop`，请用本页的源码构建步骤验证，不要假定旧镜像包含这些功能。
+
 ## 方式一：下载预编译二进制 {#option-1-prebuilt-release-binaries}
 
 每个发布标签（`v*`）均通过 GoReleaser 自动打包并附带 SHA-256 校验文件（`checksums.txt`）：
@@ -107,64 +109,22 @@ docker compose exec watchpost cat /data/.setup.token
 
 ## 方式三：Linux systemd 服务 {#option-3-linux-systemd-service}
 
-创建专用系统用户与工作目录：
+使用与二进制同一版本的服务文件；它会报告就绪、重载与退出状态，由 systemd 监测进程健康。
 
-```bash
-sudo useradd --system --no-create-home --shell /usr/sbin/nologin watchpost
-sudo mkdir -p /var/lib/watchpost/data /var/lib/watchpost/watch /etc/watchpost
-sudo chown -R watchpost:watchpost /var/lib/watchpost
-```
-
-创建环境变量文件 `/etc/watchpost/watchpost.env`（建议 `chmod 0600`）：
-
-```ini
-WATCHPOST_ENVIRONMENT=production
-WATCHPOST_HTTP_ADDR=127.0.0.1:8080
-WATCHPOST_DATA_DIR=/var/lib/watchpost/data
-WATCHPOST_WATCH_ROOTS=/var/lib/watchpost/watch
-WATCHPOST_WEB_ORIGIN=https://watchpost.example.com
-WATCHPOST_TRUSTED_PROXIES=127.0.0.1/32,::1/128
-WATCHPOST_LOG_FORMAT=json
-```
-
-创建 `/etc/systemd/system/watchpost.service`：
-
-```ini
-[Unit]
-Description=Watchpost File & Artifact Delivery Gateway
-After=network-online.target
-Wants=network-online.target
-
-[Service]
-Type=simple
-User=watchpost
-Group=watchpost
-EnvironmentFile=/etc/watchpost/watchpost.env
-ExecStart=/usr/local/bin/watchpost serve
-Restart=on-failure
-RestartSec=5s
-TimeoutStopSec=25s
-
-# systemd 沙箱安全加固
-NoNewPrivileges=true
-PrivateTmp=true
-ProtectSystem=strict
-ProtectHome=true
-ReadWritePaths=/var/lib/watchpost/data
-ReadOnlyPaths=/var/lib/watchpost/watch
-CapabilityBoundingSet=
-LockPersonality=true
-
-[Install]
-WantedBy=multi-user.target
-```
-
-启用并启动服务：
-
-```bash
+```sh
+sudo install -m 0755 bin/watchpost /usr/local/bin/watchpost
+sudo install -m 0644 deploy/watchpost.service /etc/systemd/system/watchpost.service
+sudo install -d -m 0755 /etc/watchpost
+sudoedit /etc/watchpost/environment
 sudo systemctl daemon-reload
 sudo systemctl enable --now watchpost
-sudo cat /var/lib/watchpost/data/.setup.token
+systemctl status watchpost --no-pager
+```
+
+在环境文件中设置公开 HTTPS 地址；不要把引导凭据写进服务文件。
+
+```ini
+WATCHPOST_WEB_ORIGIN=https://files.example.org
 ```
 
 ## 反向代理配置 {#reverse-proxy-configuration}
@@ -225,7 +185,7 @@ server {
 - **Node.js 24+** 与 **pnpm 12+**
 
 ```bash
-git clone https://github.com/T4HD3R/watchpost.git
+git clone --branch develop --single-branch https://github.com/T4HD3R/watchpost.git
 cd watchpost
 
 pnpm --dir web install --frozen-lockfile
@@ -237,3 +197,12 @@ node scripts/build.mjs
 ```
 
 `scripts/build.mjs` 跨平台兼容 Linux、macOS 与 Windows，支持 `--go-only`、`--ui-only`、`--version <ver>` 与 `--output <path>` 参数；Unix 环境下也可直接运行 `make build`。
+
+
+## 升级须知
+
+原生二进制默认改为 **127.0.0.1:8080**。跨机器代理须显式监听受保护的内网接口；Compose 宿主端口默认绑定回环，容器内部仍监听所有接口。未知 YAML 字段、错误类型、越界配置会在启动前拒绝，请先运行 `watchpost config validate --json`。保留既有 API 和下载地址，此版本有 5–7 号 Goose 增量迁移，用于分享、续传、配置版本。升级前停机并验证离线备份，只启动一个新进程，再检查就绪。需要降级时，把升级前的完整备份恢复到新目录，不要在升级后的在线数据库上直接运行旧二进制。
+
+Unix SIGHUP 只重载文件中的 `log_level`；同时更改其他字段会拒绝整次重载。环境变量不会随信号更新。常规停机发 SIGTERM，不要强杀。升级前先做[恢复演练](../operations/recovery)。
+
+<DeployConfigBuilder />

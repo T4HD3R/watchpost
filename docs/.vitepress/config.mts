@@ -184,12 +184,15 @@ export default defineConfig({
         nav: [
           { text: "Guide", link: "/guide/what-is-watchpost", activeMatch: "^/guide/" },
           { text: "Channels", link: "/channels/overview", activeMatch: "^/channels/" },
-          { text: "API & CLI", link: "/api/overview", activeMatch: "^/api/" },
+          { text: "API, CLI & AI", link: "/api/overview", activeMatch: "^/api/" },
           { text: "Operations", link: "/operations/configuration", activeMatch: "^/operations/" },
           {
             text: "v1.0",
             items: [
-              { text: "Changelog", link: "https://github.com/T4HD3R/watchpost/blob/main/CHANGELOG.md" },
+              {
+                text: "Changelog",
+                link: "https://github.com/T4HD3R/watchpost/blob/main/CHANGELOG.md",
+              },
               { text: "Releases", link: "https://github.com/T4HD3R/watchpost/releases" },
               { text: "OpenAPI 3.1 JSON", link: `${base}openapi.json`, target: "_blank" },
               {
@@ -215,6 +218,17 @@ export default defineConfig({
             ],
           },
           {
+            text: "Cookbook",
+            collapsed: false,
+            items: [
+              { text: "Ship a database backup", link: "/cookbook/database-backups" },
+              { text: "Deliver a large CI artifact", link: "/cookbook/ci-artifacts" },
+              { text: "Check a daily report arrived", link: "/cookbook/daily-reports" },
+              { text: "Deliver a protected client file", link: "/cookbook/customer-handoff" },
+              { text: "Reconcile multiple instances", link: "/cookbook/fleet-gitops" },
+            ],
+          },
+          {
             text: "Channels (12 Drivers)",
             collapsed: false,
             items: [
@@ -226,7 +240,7 @@ export default defineConfig({
             ],
           },
           {
-            text: "API & CLI",
+            text: "API, CLI & AI",
             collapsed: false,
             items: [
               { text: "API Overview & Auth", link: "/api/overview" },
@@ -234,6 +248,7 @@ export default defineConfig({
               { text: "API Endpoint Reference", link: "/api/reference" },
               { text: "Error codes", link: "/api/error-codes" },
               { text: "CLI Reference", link: "/api/cli" },
+              { text: "Agent operations", link: "/operations/agent" },
             ],
           },
           {
@@ -243,9 +258,8 @@ export default defineConfig({
               { text: "Configuration Reference", link: "/operations/configuration" },
               { text: "Security Model", link: "/operations/security" },
               { text: "Observability & Maintenance", link: "/operations/observability" },
-              { text: "Production deployment", link: "/operations/deployment" },
               { text: "Backup & recovery", link: "/operations/recovery" },
-              { text: "Agent operations", link: "/operations/agent" },
+              { text: "Declarative GitOps", link: "/operations/gitops" },
               { text: "Troubleshooting Runbook", link: "/operations/troubleshooting" },
             ],
           },
@@ -276,11 +290,18 @@ export default defineConfig({
           { text: "使用指南", link: "/zh/guide/what-is-watchpost", activeMatch: "^/zh/guide/" },
           { text: "投递渠道", link: "/zh/channels/overview", activeMatch: "^/zh/channels/" },
           { text: "API 与 CLI", link: "/zh/api/overview", activeMatch: "^/zh/api/" },
-          { text: "运维与安全", link: "/zh/operations/configuration", activeMatch: "^/zh/operations/" },
+          {
+            text: "运维与安全",
+            link: "/zh/operations/configuration",
+            activeMatch: "^/zh/operations/",
+          },
           {
             text: "v1.0",
             items: [
-              { text: "更新日志", link: "https://github.com/T4HD3R/watchpost/blob/main/CHANGELOG.md" },
+              {
+                text: "更新日志",
+                link: "https://github.com/T4HD3R/watchpost/blob/main/CHANGELOG.md",
+              },
               { text: "版本发布", link: "https://github.com/T4HD3R/watchpost/releases" },
               { text: "OpenAPI 3.1 JSON", link: `${base}openapi.json`, target: "_blank" },
               {
@@ -317,7 +338,7 @@ export default defineConfig({
             ],
           },
           {
-            text: "API 与命令行",
+            text: "API、CLI 与 AI",
             collapsed: false,
             items: [
               { text: "API 概览与认证", link: "/zh/api/overview" },
@@ -325,6 +346,18 @@ export default defineConfig({
               { text: "API 接口参考", link: "/zh/api/reference" },
               { text: "错误码", link: "/zh/api/error-codes" },
               { text: "CLI 命令参考", link: "/zh/api/cli" },
+              { text: "Agent 运维", link: "/zh/operations/agent" },
+            ],
+          },
+          {
+            text: "实战配方",
+            collapsed: false,
+            items: [
+              { text: "推送数据库备份", link: "/zh/cookbook/database-backups" },
+              { text: "分发大型 CI 制品", link: "/zh/cookbook/ci-artifacts" },
+              { text: "验证每日报表是否送达", link: "/zh/cookbook/daily-reports" },
+              { text: "面向客户的受控交付", link: "/zh/cookbook/customer-handoff" },
+              { text: "多实例声明式同步", link: "/zh/cookbook/fleet-gitops" },
             ],
           },
           {
@@ -334,9 +367,8 @@ export default defineConfig({
               { text: "配置项全参考", link: "/zh/operations/configuration" },
               { text: "安全模型与边界", link: "/zh/operations/security" },
               { text: "监控指标与日常维护", link: "/zh/operations/observability" },
-              { text: "生产部署", link: "/zh/operations/deployment" },
               { text: "备份与恢复", link: "/zh/operations/recovery" },
-              { text: "Agent 运维", link: "/zh/operations/agent" },
+              { text: "声明式 GitOps", link: "/zh/operations/gitops" },
               { text: "故障排查手册", link: "/zh/operations/troubleshooting" },
             ],
           },

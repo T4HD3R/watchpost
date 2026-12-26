@@ -87,3 +87,8 @@ Authenticated operators inspecting historical deliveries in the Web Console can 
 ## Recipient page
 
 In a delivery, select a retained attachment. Preview its filename and expiry before issuing a link. The recipient page shows file size, SHA-256 and absolute UTC expiration; the raw download continues to support HTTP Range. Treat the entire URL as a bearer credential, not a public ticket reference.
+
+
+## Managed recipient links
+
+Quick Share accepts one or more retained files; multipart supports an optional JSON policy before the repeated file parts. Lists expose metadata, never stored bearer URLs or password hashes. Protected links require a short-lived HttpOnly cookie, separate from the operator session. An individual download supports Range; a streamed ZIP is sequential, cannot resume and consumes one admission. A capped file resumed by Range must retain the transfer cookie. Only active links pin blobs against eviction. Request an extension before an expired blob is reclaimed.

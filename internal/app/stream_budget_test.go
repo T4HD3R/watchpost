@@ -30,7 +30,11 @@ func (v fillReader) Read(b []byte) (int, error) {
 // Total allocations during an isolated transfer bound its peak additional Go heap,
 // including both sides of the real loopback HTTP request, not total daemon RSS.
 func TestStreamingHeapBudget(t *testing.T) {
-	const fileSize = 32 << 20
+	fileSize := int64(32 << 20)
+	// The normal gate always runs; opt in to the full default ingest limit on a volume with 5 GiB free.
+	if os.Getenv("WATCHPOST_TEST_2GIB") == "1" {
+		fileSize = 1 << 30
+	}
 	ctx := context.Background()
 	cfg := config.Default()
 	cfg.DataDir = t.TempDir()
@@ -134,7 +138,7 @@ func TestStreamingHeapBudget(t *testing.T) {
 		t.Fatal("bad ZIP central directory")
 	}
 	for i, entry := range bundle.File {
-		if entry.Name != fmt.Sprintf("%02d-artifact-%d.bin", i+1, i) || entry.UncompressedSize64 != fileSize {
+		if entry.Name != fmt.Sprintf("%02d-artifact-%d.bin", i+1, i) || entry.UncompressedSize64 != uint64(fileSize) {
 			t.Fatal("wrong archived file")
 		}
 		rc, e := entry.Open()

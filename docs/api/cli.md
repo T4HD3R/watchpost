@@ -6,6 +6,36 @@ description: "Watchpost CLI reference for serve, check, user create, openapi, an
 
 Watchpost compiles into a single self-contained executable (`cmd/watchpost/main.go`). Running `watchpost` with no arguments defaults to `watchpost serve`.
 
+## Pick the command for the job
+
+Local commands inspect the host where the binary runs. Remote commands act on the selected origin. Start a rehearsal on loopback, not a production target, when trying a workflow for the first time.
+
+| Job | Commands |
+| --- | --- |
+| Serve and inspect | `serve`, `check`, `config validate`, `doctor --sqlite-check`, `status`, `version` |
+| Local credentials | `login --url ORIGIN --token-stdin --apply`, `whoami`, `logout --apply` |
+| Transfer | `push FILE --rule ID`, `quick-share FILE --ttl 1h`; use `- --name NAME` for stdin |
+| Controlled handoff | `share --delivery ID --index N`; `shares list/create/extend/revoke` |
+| Configuration inventory | `rules list/get/run/enable/disable/resume`; `channels list/test`; `sources list`, `templates list` |
+| Delivery incident | `deliveries list/get/diagnose/retry/cancel/bulk-retry/bulk-cancel`; `queue stats`, `events list`, `audit list` |
+| Administration | `storage stats/gc`, `keys list/create/revoke`, `backup`, `restore` |
+| Desired state | `export -o NEW.yaml`, `diff -f SPEC`, `apply -f SPEC --plan-hash HASH --apply` |
+| Agent entry point | `skill ops`, `skill integrate`, `mcp --profile readonly/operator/admin` |
+
+Select one alternative separated by slashes. For example, `watchpost shares list --status active --json`. Supply the token through stdin, a secret manager or `WATCHPOST_CLIENT_TOKEN`. Never put it, a recipient password or a delivery URL in a committed configuration or service log.
+
+```sh
+watchpost whoami --json
+watchpost rules get --id "$RULE_ID" --json
+watchpost push ./release.tar --rule "$RULE_ID" --dry-run --json
+watchpost push ./release.tar --rule "$RULE_ID" --apply --json
+watchpost deliveries diagnose --id "$DELIVERY_ID" --json
+watchpost deliveries bulk-retry --body '{"status":"failed"}' --dry-run --json
+watchpost deliveries bulk-retry --body '{"status":"failed"}' --plan-hash "$HASH" --apply --json
+```
+
+Regular files over 16 MiB are chunked automatically. Resume using the same local file and the reported `--resume` session ID. A pipe cannot rewind; restart the producer after a stream interruption. Human output does not require color. Ordinary machine operations return an `ok/operation/result` envelope; OpenAPI and MCP use their own stdout protocols. Without `--json`, `skill` emits raw Markdown. An accepted push is not a successful downstream delivery: follow its ID to the final status and attempt history.
+
 ## Command Overview
 
 ```text

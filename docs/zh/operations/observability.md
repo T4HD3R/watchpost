@@ -126,3 +126,27 @@ cp -p /var/lib/watchpost/data/.master.key /backups/watchpost.master.key
 ## 流式传输压力
 
 `watchpost_transfers_active` 记录当前占用的流式传输名额；`watchpost_transfers_rejected_total` 记录因饱和被拒绝的次数。429 时遵守 Retry-After，排查慢存储和出站带宽后再调高并发。
+
+## 传输压力与告警
+
+使用独立凭据抓取受保护指标端点。在 Prometheus 的 rule_files 中载入同版本规则文件，由 Alertmanager 路由产生的告警。活跃水位统计已接纳的传输，不等于所有网络连接；繁忙响应包含重试指引。
+
+```yaml
+groups:
+  - name: watchpost-delivery
+    rules:
+      - alert: WatchpostUnreachable
+        expr: up{job="watchpost"} == 0
+        for: 5m
+        labels: { severity: warning }
+        annotations: { summary: "Watchpost scrape failed; verify readiness and scrape credentials." }
+      - alert: WatchpostTransferPressure
+        expr: increase(watchpost_transfers_rejected_total[5m]) > 0
+        for: 5m
+        labels: { severity: warning }
+        annotations: { summary: "Transfer slots are busy; inspect active transfers and client retry behavior." }
+      - alert: WatchpostRuleAutoPaused
+        expr: increase(watchpost_rule_auto_pauses_total[10m]) > 0
+        labels: { severity: warning }
+        annotations: { summary: "A rule paused following failures; diagnose a failed delivery before probing." }
+```

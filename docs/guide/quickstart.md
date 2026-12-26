@@ -6,7 +6,7 @@ description: "Launch Watchpost in 60 seconds using a single binary or Docker Com
 
 With the binary installed, start in 30 seconds. A verified delivery also requires a configured destination.
 
-Run `watchpost serve`, open http://127.0.0.1:8080, then run `watchpost status --json` in a second terminal. [systemd, Docker and TLS proxy](../operations/deployment).
+Run `watchpost serve`, open http://127.0.0.1:8080, then run `watchpost status --json` in a second terminal. [systemd, Docker and TLS proxy](./installation).
 
 ## Step 1: Start Watchpost
 
@@ -27,7 +27,7 @@ watchpost serve \
 ```
 
 ```bash [Docker Compose (Hardened Production)]
-git clone https://github.com/T4HD3R/watchpost.git
+git clone --branch develop --single-branch https://github.com/T4HD3R/watchpost.git
 cd watchpost/deploy
 mkdir -p watch
 docker compose up -d

@@ -263,3 +263,16 @@ func main() {
 	}
 }
 ```
+
+
+## PUT 与分块续传会话
+
+通过 HTTPS 使用受限令牌。对超过 16 MiB 的普通文件，CLI 自动协商 8 MiB 分块；stdin 流不能续传。PATCH 必须匹配已持久化偏移并使用 application/offset+octet-stream。HEAD 不改变状态。complete 会校验声明的 SHA-256，再签发分享或触发规则；重复 complete 返回同一结果。空闲会话 24 小时过期。该协议借鉴 tus 偏移设计，但不是完整 tus 服务。
+
+```text
+PUT /api/v1/rules/{id}/upload/{filename}
+POST /api/v1/uploads            {rule_id | quick_share, filename, size, sha256?}
+HEAD /api/v1/uploads/{id}        → Upload-Offset, Upload-Length
+PATCH /api/v1/uploads/{id}       + Upload-Offset; max 8 MiB
+POST /api/v1/uploads/{id}/complete
+```

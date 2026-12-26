@@ -1,0 +1,107 @@
+[
+  {
+    "code": "ERR_ATTACHMENT_EXPIRED",
+    "en": "Matched file is older than the allowed age limit.",
+    "zh": "匹配到的文件修改时间过早，超出了时效要求。"
+  },
+  {
+    "code": "ERR_ATTACHMENT_MISSING",
+    "en": "Required attachment file was not found.",
+    "zh": "未找到必需的附件文件。"
+  },
+  {
+    "code": "ERR_ATTACHMENT_TOO_LARGE",
+    "en": "Attachment exceeds the configured maximum size limit.",
+    "zh": "附件体积超出系统允许的上限。"
+  },
+  {
+    "code": "ERR_CHANNEL_CONFIG",
+    "en": "Channel configuration is incomplete or invalid.",
+    "zh": "渠道配置不完整或格式无效。"
+  },
+  {
+    "code": "ERR_CHANNEL_DISABLED",
+    "en": "Target channel is disabled. Enable it before retrying.",
+    "zh": "目标渠道处于停用状态，请先启用后再重试。"
+  },
+  {
+    "code": "ERR_CHANNEL_NOT_FOUND",
+    "en": "Assigned channel no longer exists.",
+    "zh": "指定的渠道已不存在。"
+  },
+  {
+    "code": "ERR_CONFLICT",
+    "en": "A conflicting record already exists or this action is blocked by safety rules.",
+    "zh": "存在冲突记录，或该操作被安全规则拦截。"
+  },
+  {
+    "code": "ERR_DELIVERY_PERMANENT",
+    "en": "Target service rejected the request.",
+    "zh": "目标服务拒绝了本次发送请求。"
+  },
+  {
+    "code": "ERR_DELIVERY_TRANSIENT",
+    "en": "Target service returned a temporary error; delivery can be retried.",
+    "zh": "目标服务暂时不可用，系统可稍后重试。"
+  },
+  {
+    "code": "ERR_FORBIDDEN",
+    "en": "Your role does not permit this operation.",
+    "zh": "当前角色无权执行此操作。"
+  },
+  {
+    "code": "ERR_INTERNAL",
+    "en": "Unable to complete the request. Check server logs and try again.",
+    "zh": "请求未能完成，请检查服务端日志后重试。"
+  },
+  {
+    "code": "ERR_NOT_FOUND",
+    "en": "The requested record could not be found. Refresh the list and try again.",
+    "zh": "未找到目标记录，请刷新列表后重试。"
+  },
+  {
+    "code": "ERR_OIDC_FAILED",
+    "en": "Identity provider verification failed. Check provider settings and try again.",
+    "zh": "身份提供商校验失败，请检查 OIDC 配置后重试。"
+  },
+  {
+    "code": "ERR_PATH_OUTSIDE_SANDBOX",
+    "en": "Path is outside the allowed watch roots configured on the server.",
+    "zh": "路径超出服务端配置的允许监听根目录范围。"
+  },
+  {
+    "code": "ERR_RATE_LIMITED",
+    "en": "Too many attempts. Wait briefly before trying again.",
+    "zh": "尝试过于频繁，请稍候再试。"
+  },
+  {
+    "code": "ERR_SSRF_BLOCKED",
+    "en": "Destination address is blocked by network security policy.",
+    "zh": "出于安全限制，不允许访问内网或受保护地址。"
+  },
+  {
+    "code": "ERR_STAGE_DEPENDENCY_FAILED",
+    "en": "Skipped because the preceding storage upload did not succeed.",
+    "zh": "由于前置存储上传未成功，已自动跳过本次通知。"
+  },
+  {
+    "code": "ERR_TEMPLATE_SYNTAX",
+    "en": "Template syntax could not be compiled.",
+    "zh": "模板语法编译失败。"
+  },
+  {
+    "code": "ERR_TRANSFER_BUSY",
+    "en": "Transfer slots are busy. Wait for the indicated retry delay.",
+    "zh": "传输名额已满，请按服务器建议的等待时间重试。"
+  },
+  {
+    "code": "ERR_UNAUTHORIZED",
+    "en": "Your session has expired or credentials are invalid. Sign in again.",
+    "zh": "会话已过期或凭据无效，请重新登录。"
+  },
+  {
+    "code": "ERR_VALIDATION",
+    "en": "Check the highlighted fields and correct invalid values.",
+    "zh": "请检查高亮字段并修正无效输入。"
+  }
+]
