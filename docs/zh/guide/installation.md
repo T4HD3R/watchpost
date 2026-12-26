@@ -134,6 +134,8 @@ WATCHPOST_WEB_ORIGIN=https://files.example.org
 1. **`WATCHPOST_WEB_ORIGIN`**：填写公网 HTTPS 源地址（例如 `https://watchpost.example.com`）。Watchpost 用它生成 `/d/{token}` 下载链接、邮件与群聊卡片里的详情按钮，以及 OIDC `redirect_uri` 白名单。
 2. **`WATCHPOST_TRUSTED_PROXIES`**：填写反向代理的 IP 或 CIDR（例如 `127.0.0.1/32,::1/128`）。只有直连来源位于该白名单内，Watchpost 才会信任 `X-Forwarded-For` / `X-Real-IP`，避免伪造头绕过登录防爆破。
 
+Nginx 示例放在 `http` 配置上下文中。将域名替换为自己的域名；`tls/fullchain.pem` 和 `tls/privkey.pem` 指向已签发的证书链和私钥，路径相对于 Nginx 配置目录。2 GiB 文件加上 multipart 边界可能超过 2 GiB，故反代上限为 2049 MiB，Watchpost 仍执行自己的文件上限。修改后先运行 `nginx -t`。
+
 ::: code-group
 
 ```txt [Caddy]
@@ -147,11 +149,13 @@ watchpost.example.com {
 
 ```nginx [Nginx]
 server {
-    listen 443 ssl http2;
+    listen 443 ssl;
+    ssl_certificate tls/fullchain.pem;
+    ssl_certificate_key tls/privkey.pem;
     server_name watchpost.example.com;
 
     # 不小于 WATCHPOST_MAX_INGEST_BYTES（默认 2 GiB）
-    client_max_body_size 2g;
+    client_max_body_size 2049m;
 
     location / {
         proxy_pass http://127.0.0.1:8080;

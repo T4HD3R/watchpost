@@ -51,6 +51,10 @@ WATCHPOST_SCREENSHOT_DIR="$PWD/.qa-evidence" node web/e2e-docs.cjs
 
 The seven surfaces are dashboard, channels, template studio, deliveries, share management, agent access, and recipient portal. Each is checked in eight viewport/theme/locale combinations; only the 28 desktop WebPs ship in the repository. A second build from an archived main revision can be compared without checking out or modifying that branch: point `WATCHPOST_MAIN_BASELINE_DIR` at its built docs and set `WATCHPOST_SCREENSHOT_DIR` before running the same docs driver.
 
+## Proxy examples
+
+With Nginx, Caddy and OpenSSL installed, run `python3 docs/scripts/check-proxy-examples.py`. It validates the blocks extracted from both language editions using temporary test certificates. Only the Nginx listener is substituted with an unprivileged loopback port. No proxy is started and no public certificate is requested. The bundled systemd unit can be checked with `systemd-analyze verify deploy/watchpost.service` after installing the binary at its declared path.
+
 ## Upgrade and rollback boundaries
 
 Migrations 5–7 add managed shares, persistent upload sessions and configuration revisions. Keep old HTTP routes. Before upgrading, make and verify an offline backup; test restore into a new directory. Do not run an old binary on a migrated live database. A share's password travels separately from its bearer link. First admission can be audited transactionally; the gateway does not auto-notify an external recipient. Revocation cannot cancel a response already admitted. Individual files support HTTP ranges; a sequentially generated ZIP does not. A single-node test is not evidence of multi-node HA.

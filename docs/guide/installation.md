@@ -134,6 +134,8 @@ When terminating TLS in front of Watchpost, configure two settings so signed dow
 1. **`WATCHPOST_WEB_ORIGIN`**: Set to your public HTTPS origin (for example `https://watchpost.example.com`). Watchpost uses this origin to build `/d/{token}` download URLs, delivery inspection links in emails/IM cards, and the OIDC `redirect_uri` allowlist.
 2. **`WATCHPOST_TRUSTED_PROXIES`**: Set to the reverse proxy's IP or CIDR (for example `127.0.0.1/32,::1/128`). Watchpost only trusts `X-Forwarded-For` / `X-Real-IP` when the direct peer IP belongs to this list, ensuring login brute-force lockouts track real client IPs without trusting spoofed headers.
 
+Put the Nginx server block inside the `http` context. Replace the hostname and supply the issued certificate chain and private key at `tls/fullchain.pem` and `tls/privkey.pem`, relative to the Nginx configuration directory. A 2 GiB file plus multipart framing exceeds 2 GiB: the proxy allows 2049 MiB while Watchpost enforces the actual ingest limit. Run `nginx -t` before reloading.
+
 ::: code-group
 
 ```txt [Caddy]
@@ -147,11 +149,13 @@ watchpost.example.com {
 
 ```nginx [Nginx]
 server {
-    listen 443 ssl http2;
+    listen 443 ssl;
+    ssl_certificate tls/fullchain.pem;
+    ssl_certificate_key tls/privkey.pem;
     server_name watchpost.example.com;
 
     # Match or exceed WATCHPOST_MAX_INGEST_BYTES (default 2 GiB)
-    client_max_body_size 2g;
+    client_max_body_size 2049m;
 
     location / {
         proxy_pass http://127.0.0.1:8080;
