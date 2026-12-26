@@ -182,6 +182,22 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
         onSelect: () => go("/deliveries"),
       },
       {
+        value: "nav-shares",
+        label: t("shares.title"),
+        subtitle: "/shares",
+        keywords: "share links recipient 交付链接",
+        icon: Send,
+        onSelect: () => go("/shares"),
+      },
+      {
+        value: "quick-share",
+        label: t("shares.quick"),
+        subtitle: "/shares",
+        keywords: "upload quick share 快速分享",
+        icon: Send,
+        onSelect: () => go("/shares?new=1"),
+      },
+      {
         value: "nav-queue",
         label: t("nav.queue"),
         subtitle: "/queue",

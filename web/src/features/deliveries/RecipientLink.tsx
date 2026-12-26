@@ -1,66 +1,39 @@
-import { useMutation } from "@tanstack/react-query";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { api, toApiError, unwrap } from "@/api/client";
+import { Link } from "react-router";
+import { api, unwrap } from "@/api/client";
 import { Button } from "@/components/ui/button";
-import { CopyButton } from "@/components/watchpost/CopyButton";
-import { translateErrorCode } from "@/i18n";
-import { formatDateTime } from "@/lib/format";
-
+import { ShareDrawer } from "@/features/shares/ShareDrawer";
 export function RecipientLink({ delivery, index }: { delivery: string; index: number }) {
-  const { t, i18n } = useTranslation();
-  const issue = useMutation({
-    mutationFn: async (apply: boolean) =>
+  const { t } = useTranslation(),
+    [show, set] = useState(false);
+  const links = useQuery({
+    queryKey: ["shares", "delivery", delivery],
+    queryFn: async () =>
       unwrap(
-        await api.POST("/api/v1/deliveries/{id}/attachments/{index}/share", {
-          params: { path: { id: delivery, index } },
-          body: { apply, ttl_seconds: 900 },
+        await api.GET("/api/v1/shares", {
+          params: { query: { delivery_id: delivery, status: "active", limit: 100 } },
         }),
       ),
-    retry: false,
   });
-  const error = issue.error ? toApiError(issue.error) : null;
-  const link = issue.data?.share_url
-    ? new URL(issue.data.share_url, window.location.origin).href
-    : "";
+  const count = links.data?.items?.length ?? 0;
   return (
-    <div className="flex basis-full flex-wrap items-center gap-2 border-t border-border pt-2">
-      {link ? (
-        <>
-          <a className="underline underline-offset-4" href={link} target="_blank" rel="noreferrer">
-            {t("recipient.open")}
-          </a>
-          <CopyButton value={link} label={t("recipient.copy")} size="xs" />
-          <span className="text-muted-foreground" role="status">
-            {t("recipient.expiry", { time: formatDateTime(issue.data?.expires_at, i18n.language) })}
-          </span>
-        </>
-      ) : (
-        <>
-          {issue.data && (
-            <span className="basis-full text-muted-foreground" role="status">
-              {t("recipient.warning")}
-            </span>
-          )}
-          <Button
-            size="xs"
-            variant={issue.data ? "default" : "outline"}
-            disabled={issue.isPending}
-            onClick={() => issue.mutate(Boolean(issue.data))}
-          >
-            <Link2 aria-hidden="true" />
-            {t(issue.data ? "recipient.create" : "recipient.preview")}
-          </Button>
-          {issue.data && (
-            <Button variant="ghost" size="xs" onClick={() => issue.reset()}>
-              {t("common.cancel")}
-            </Button>
-          )}
-        </>
+    <div className="flex basis-full flex-wrap items-center gap-3 border-t border-border pt-2">
+      <Button size="xs" variant="outline" onClick={() => set(true)}>
+        <Link2 />
+        {t("shares.create")}
+      </Button>
+      {count > 0 && (
+        <Link
+          className="text-xs text-primary underline"
+          to={"/shares?delivery=" + encodeURIComponent(delivery)}
+        >
+          {t("shares.deliveryCount", { count })}
+        </Link>
       )}
-      {error && (
-        <span role="alert">{translateErrorCode(error.code, error.message, error.params)}</span>
-      )}
+      {show && <ShareDrawer delivery={delivery} index={index} onClose={() => set(false)} />}
     </div>
   );
 }

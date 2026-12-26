@@ -185,6 +185,8 @@ func TestV1GatewayEndToEndSuite(t *testing.T) {
 		t.Fatalf("setup failed: %d %s", setupRes.StatusCode, setupRes.Body)
 	}
 	adminToken := setupRes.JSON["token"].(string)
+	t.Run("resumable upload", func(t *testing.T) { verifyResumable(t, ctx, apiSrv.URL, adminToken) })
+	t.Run("share lifecycle", func(t *testing.T) { verifyShareLifecycle(t, ctx, apiSrv.URL, adminToken) })
 
 	// Authenticated /api/v1/meta exposes environment, sandbox_unrestricted, and watch_roots.
 	authMeta := doJSON(t, apiSrv.URL+"/api/v1/meta", http.MethodGet, adminToken, nil)

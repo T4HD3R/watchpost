@@ -15,6 +15,8 @@ import (
 	"syscall"
 	_ "time/tzdata"
 
+	"github.com/T4HD3R/watchpost/internal/serviceunit"
+
 	"github.com/T4HD3R/watchpost/internal/operations"
 
 	"github.com/T4HD3R/watchpost/internal/api"
@@ -31,6 +33,8 @@ func main() {
 		return
 	}
 	switch os.Args[1] {
+	case "push", "quick-share":
+		os.Exit(transferCLI(os.Args[1:], os.Stdout, os.Stderr))
 	case "config", "doctor", "status", "backup", "restore", "share", "mcp":
 		os.Exit(runOps(os.Args[1:], os.Stdout, os.Stderr))
 	case "serve":
@@ -163,19 +167,23 @@ func runServe(args []string) {
 			case <-ctx.Done():
 				return
 			case <-reload:
-				next, e := parseConfigFlags(args)
-				if e != nil {
-					logger.Warn("reload rejected", "reason", "invalid configuration")
-					continue
-				}
-				levelName := next.LogLevel
-				next.LogLevel = cfg.LogLevel
-				if !reflect.DeepEqual(next, cfg) {
-					logger.Warn("reload rejected", "reason", "non-log-level change requires restart")
-					continue
-				}
-				setLevel(level, levelName)
-				logger.Info("log level reloaded", "level", levelName)
+				func() {
+					_ = serviceunit.Reloading()
+					defer func() { _ = serviceunit.Notify("READY=1") }()
+					next, e := parseConfigFlags(args)
+					if e != nil {
+						logger.Warn("reload rejected", "reason", "invalid configuration")
+						return
+					}
+					levelName := next.LogLevel
+					next.LogLevel = cfg.LogLevel
+					if !reflect.DeepEqual(next, cfg) {
+						logger.Warn("reload rejected", "reason", "non-log-level change requires restart")
+						return
+					}
+					setLevel(level, levelName)
+					logger.Info("log level reloaded", "level", levelName)
+				}()
 			}
 		}
 	}()

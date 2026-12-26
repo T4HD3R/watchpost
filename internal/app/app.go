@@ -13,6 +13,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/T4HD3R/watchpost/internal/serviceunit"
+
 	"github.com/T4HD3R/watchpost/internal/api"
 	"github.com/T4HD3R/watchpost/internal/auth"
 	"github.com/T4HD3R/watchpost/internal/blob"
@@ -325,6 +327,13 @@ func (a *App) Run(ctx context.Context) error {
 		}
 	}()
 
+	if e := serviceunit.Notify("READY=1"); e != nil {
+		a.Logger.Warn("service manager readiness not delivered", "error", e)
+	}
+	runLoop("watchdog", func(c context.Context) error {
+		serviceunit.Watchdog(c, func(probe context.Context) bool { return a.Store.Ping(probe) == nil })
+		return nil
+	})
 	var runErr error
 	select {
 	case <-ctx.Done():
@@ -334,6 +343,7 @@ func (a *App) Run(ctx context.Context) error {
 		cancelRun()
 	}
 
+	_ = serviceunit.Notify("STOPPING=1")
 	cancelRun()
 	shutdownCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 20*time.Second)
 	defer cancel()

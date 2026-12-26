@@ -87,8 +87,8 @@ func (c Client) Share(ctx context.Context, id string, index, ttl int, apply bool
 	if c.token == "" {
 		return nil, errors.New("set WATCHPOST_CLIENT_TOKEN to an operator key scoped to the delivery rule")
 	}
-	if id == "" || len(id) > 128 || strings.ContainsAny(id, "/\\?#%") || id == "." || id == ".." || index < 0 || ttl < 60 || ttl > 86400 {
-		return nil, errors.New("provide a delivery ID, nonnegative attachment index and TTL of 60–86400 seconds")
+	if id == "" || len(id) > 128 || strings.ContainsAny(id, "/\\?#%") || id == "." || id == ".." || index < 0 || ttl < 60 || ttl > 604800 {
+		return nil, errors.New("provide a delivery ID, nonnegative attachment index and TTL of 60–604800 seconds")
 	}
 	result, e := c.request(ctx, "POST", "/api/v1/deliveries/"+url.PathEscape(id)+"/attachments/"+strconv.Itoa(index)+"/share", map[string]any{"apply": apply, "ttl_seconds": ttl}, true)
 	if e != nil {

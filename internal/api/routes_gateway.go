@@ -35,20 +35,35 @@ import (
 func (s *Server) registerGatewayRoutes() {
 	// 1. Public Signed Downloads (GET / HEAD /d/{token}) — Range streaming, O(1) RAM, strict security headers.
 	admit := transferGate(s.deps.Config.TransferConcurrency, s.deps.Metrics)
+	s.admit = admit
+	s.registerUploads()
 	s.router.Get("/d/{token}", admit(s.handleSignedDownload))
 	s.router.Head("/d/{token}", s.handleSignedDownload)
 	s.router.Get("/share/{token}", s.handleSharePage)
+	s.router.Post("/share/{token}/unlock", s.handleUnlock)
+	s.router.Get("/d/{token}/archive.zip", admit(s.handleSignedDownload))
+	s.router.Head("/d/{token}/archive.zip", s.handleSignedDownload)
+	s.router.Get("/share-assets/portal.js", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/javascript; charset=utf-8")
+		_, _ = w.Write(portalScript)
+	})
 
 	// 2. Operator Retained Snapshot Download (GET /api/v1/deliveries/{id}/attachments/{index}/download).
 	s.router.Get("/api/v1/deliveries/{id}/attachments/{index}/download", admit(s.handleDeliveryAttachmentDownload))
 
 	// 3. Streaming Artifact HTTP Ingest (POST /api/v1/rules/{id}/ingest).
 	s.router.Post("/api/v1/rules/{id}/ingest", admit(s.handleRuleIngest))
+	s.router.Put("/api/v1/rules/{id}/upload/{filename}", admit(func(w http.ResponseWriter, r *http.Request) {
+		r.Header.Set("X-Filename", chi.URLParam(r, "filename"))
+		r.Header.Set("Content-Type", "application/octet-stream")
+		s.handleRuleIngest(w, r)
+	}))
 
 	// 4. Huma JSON endpoints for API Keys, Download Tickets, Audit Logs, Storage Stats/GC, and Live Disk Match Preview.
 	s.registerAPIKeyRoutes()
 	s.registerDownloadTicketRoute()
 	s.registerShareRoute()
+	s.registerShareLifecycle()
 	s.registerOpsRoutes()
 	s.registerPreviewMatchRoute()
 }
@@ -75,15 +90,39 @@ func (s *Server) handleSignedDownload(w http.ResponseWriter, r *http.Request) {
 	}
 
 	now := s.deps.Store.Clock().Now()
-	if now.After(sd.ExpiresAt) {
+	if !now.Before(sd.ExpiresAt) || sd.RevokedAt != nil {
 		writeAPIErrorHTTP(w, domain.NewError(domain.ErrCodeNotFound, http.StatusGone, "download link has expired or reached its download limit"))
 		return
 	}
 
+	if !s.unlocked(r, sd) {
+		w.Header().Set("Cache-Control", "private, no-store")
+		http.Error(w, "Open the recipient page to unlock this delivery.", http.StatusUnauthorized)
+		return
+	}
+	if strings.HasSuffix(r.URL.Path, "/archive.zip") {
+		if shareState(sd, now) != "ready" {
+			http.Error(w, "Link unavailable", http.StatusGone)
+			return
+		}
+		s.streamShareZIP(w, r, sd)
+		return
+	}
+	if index := r.URL.Query().Get("file"); index != "" {
+		i, e := strconv.Atoi(index)
+		if e != nil || i < 0 || i >= len(sd.Files) {
+			http.NotFound(w, r)
+			return
+		}
+		a := sd.Files[i]
+		sd.BlobSHA256 = a.SHA256
+		sd.Filename = a.Name
+		sd.ContentType = a.ContentType
+	}
 	// Range-safe download_count increment: only count full GET or Range starting at byte 0
 	// so multi-chunk Range clients do not burn max_downloads=1 mid-transfer.
 	rangeHdr := r.Header.Get("Range")
-	isContinuationRange := r.Method == http.MethodGet && !shouldCountSignedDownload(rangeHdr)
+	isContinuationRange := r.Method == http.MethodGet && !shouldCountSignedDownload(rangeHdr) && (sd.MaxDownloads == 0 || len(sd.Files) == 0)
 	if sd.MaxDownloads > 0 {
 		if isContinuationRange {
 			if sd.DownloadCount > sd.MaxDownloads {
@@ -546,6 +585,16 @@ func (s *Server) handleRuleIngest(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	res, err := s.enqueueIngest(r.Context(), rule, principal.Username, queue.ManualOverrides{Recipients: recipients, URLOverride: urlOverride, Variables: variables, DryRun: dryRun, IdempotencyKey: idemKey, RequestOrigin: requestOriginFromHTTP(r), PreloadedAttachments: preloaded})
+	if err != nil {
+		writeAPIErrorHTTP(w, err)
+		return
+	}
+	writeJSON(w, 200, res)
+}
+func (s *Server) enqueueIngest(ctx context.Context, rule domain.Rule, actor string, overrides queue.ManualOverrides) (map[string]any, error) {
+	preloaded := overrides.PreloadedAttachments
+	idemKey := overrides.IdempotencyKey
 	first := preloaded[0]
 	ext := filepath.Ext(first.DeliveredName)
 	fileCtx := &domain.FileContext{
@@ -560,29 +609,18 @@ func (s *Server) handleRuleIngest(w http.ResponseWriter, r *http.Request) {
 		Event:        "ingest",
 	}
 
-	reqOrigin := requestOriginFromHTTP(r)
-	dlvs, err := s.deps.Planner.EnqueueRule(r.Context(), rule, domain.TriggerManual, fileCtx, &queue.ManualOverrides{
-		Recipients:           recipients,
-		URLOverride:          urlOverride,
-		Variables:            variables,
-		DryRun:               dryRun,
-		IdempotencyKey:       idemKey,
-		RequestOrigin:        reqOrigin,
-		PreloadedAttachments: preloaded,
-	}, time.Time{})
+	dlvs, err := s.deps.Planner.EnqueueRule(ctx, rule, domain.TriggerManual, fileCtx, &overrides, time.Time{})
 	if err != nil {
-		writeAPIErrorHTTP(w, err)
-		return
+		return nil, err
 	}
 
 	deliveriesCreated := len(dlvs)
 	idempotentReplay := false
 	respDeliveries := dlvs
 	if idemKey != "" && deliveriesCreated == 0 {
-		existing, lookupErr := s.deps.Store.ListDeliveriesByRuleAndIdempotencySuffix(r.Context(), rule.ID, "idem:"+idemKey)
+		existing, lookupErr := s.deps.Store.ListDeliveriesByRuleAndIdempotencySuffix(ctx, rule.ID, "idem:"+idemKey)
 		if lookupErr != nil {
-			writeAPIErrorHTTP(w, lookupErr)
-			return
+			return nil, lookupErr
 		}
 		if len(existing) > 0 {
 			idempotentReplay = true
@@ -590,19 +628,19 @@ func (s *Server) handleRuleIngest(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	_ = s.deps.Store.RecordAudit(r.Context(), principal.Username, "rule.ingest", "rule", rule.ID, map[string]any{
+	_ = s.deps.Store.RecordAudit(ctx, actor, "rule.ingest", "rule", rule.ID, map[string]any{
 		"files":              len(preloaded),
 		"deliveries_created": deliveriesCreated,
 		"idempotent_replay":  idempotentReplay,
-		"dry_run":            dryRun,
+		"dry_run":            overrides.DryRun,
 	})
 
-	writeJSON(w, http.StatusOK, map[string]any{
+	return map[string]any{
 		"rule_id":            rule.ID,
 		"deliveries_created": deliveriesCreated,
 		"idempotent_replay":  idempotentReplay,
 		"deliveries":         sanitizeDeliveriesForAPI(respDeliveries),
-	})
+	}, nil
 }
 
 func requestOriginFromHTTP(r *http.Request) string {

@@ -414,9 +414,9 @@ test.describe("Watchpost v1.0 Single-Binary True-UI Smoke E2E", () => {
     expect(fs.readFileSync(downloadedPath!, "utf8").trim()).toBe("k,v\ne2e,100");
 
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.getByRole("button", { name: "预览交付链接" }).first().click();
-    await expect(page.getByText("任何拿到链接的人都可在 15 分钟内下载此文件。")).toBeVisible();
-    await page.getByRole("button", { name: "签发 15 分钟链接" }).first().click();
+    await page.getByRole("button", { name: "签发链接",exact:true }).first().click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.getByRole("dialog").getByRole("button",{name:"签发链接",exact:true}).click();
     const recipientPath = await page
       .getByRole("link", { name: "打开交付页" })
       .first()
@@ -424,15 +424,15 @@ test.describe("Watchpost v1.0 Single-Binary True-UI Smoke E2E", () => {
     expect(recipientPath).toBeTruthy();
     const recipient = await page.context().newPage();
     await recipient.goto(new URL(recipientPath!, baseURL).href);
-    await expect(recipient.getByRole("heading", { name: "e2e-artifact.csv" })).toBeVisible();
+    await expect(recipient.getByRole("heading", { name: "e2e-artifact.csv",level:1 })).toBeVisible();
     for (const colorScheme of ["light", "dark"] as const) {
       await recipient.emulateMedia({ colorScheme });
-      await expect(recipient.getByRole("link")).toBeVisible();
+      await expect(recipient.locator("a[download]").first()).toBeVisible();
       expect(
         await recipient.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       ).toBe(true);
     }
-    const direct = await recipient.getByRole("link").getAttribute("href");
+    const direct = await recipient.locator("a[download]").first().getAttribute("href");
     const segment = await fetch(new URL(direct!, baseURL), { headers: { range: "bytes=0-2" } });
     expect(segment.status).toBe(206);
     expect(await segment.text()).toBe("k,v");

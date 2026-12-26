@@ -677,6 +677,56 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/shares": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get API v1 shares */
+        get: operations["get-api-v1-shares"];
+        put?: never;
+        /** Preview or issue a share from a delivery or streaming multipart files */
+        post: operations["shares-issue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shares/{id}/extend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["shares-extend"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shares/{id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["shares-revoke"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/stats/analytics": {
         parameters: {
             query?: never;
@@ -1237,6 +1287,15 @@ export interface components {
             succeeded: number;
             /** Format: int64 */
             total: number;
+        };
+        ChangeResultBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/ChangeResultBody.json
+             */
+            readonly $schema?: string;
+            applied: boolean;
         };
         Channel: {
             /**
@@ -1813,10 +1872,40 @@ export interface components {
             };
             warnings?: string[] | null;
         };
+        IssueRequest: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/IssueRequest.json
+             */
+            readonly $schema?: string;
+            apply?: boolean;
+            attachment_indices: number[] | null;
+            delivery_id: string;
+            label?: string;
+            /** Format: int64 */
+            max_downloads?: number;
+            notify_on_first_download?: boolean;
+            password?: string;
+            /**
+             * Format: int64
+             * @default 900
+             */
+            ttl_seconds: number;
+        };
         Item: {
             id: string;
             name: string;
             slug: string;
+        };
+        ListedBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/ListedBody.json
+             */
+            readonly $schema?: string;
+            items: components["schemas"]["SignedDownload"][] | null;
         };
         "Meta-getResponse": {
             /**
@@ -2162,20 +2251,28 @@ export interface components {
             bundle: components["schemas"]["ExportBundle"];
             dry_run?: boolean;
         };
-        ShareInputBody: {
+        ShareChangeBody: {
             /**
              * Format: uri
              * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/schemas/ShareInputBody.json
+             * @example https://example.com/schemas/ShareChangeBody.json
              */
             readonly $schema?: string;
-            /** @description Create a link; omitted or false only previews. */
             apply?: boolean;
+            /** Format: int64 */
+            max_downloads?: number;
             /**
              * Format: int64
              * @default 900
              */
             ttl_seconds: number;
+        };
+        ShareFile: {
+            content_type: string;
+            name: string;
+            sha256: string;
+            /** Format: int64 */
+            size: number;
         };
         ShareOutputBody: {
             /**
@@ -2188,7 +2285,53 @@ export interface components {
             /** Format: date-time */
             expires_at: string;
             filename: string;
+            id?: string;
             share_url?: string;
+        };
+        SharePolicy: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/SharePolicy.json
+             */
+            readonly $schema?: string;
+            apply?: boolean;
+            label?: string;
+            /** Format: int64 */
+            max_downloads?: number;
+            notify_on_first_download?: boolean;
+            password?: string;
+            /**
+             * Format: int64
+             * @default 900
+             */
+            ttl_seconds: number;
+        };
+        SignedDownload: {
+            blob_sha256: string;
+            content_type: string;
+            /** Format: date-time */
+            created_at: string;
+            created_by?: string;
+            delivery_id?: string;
+            /** Format: int64 */
+            download_count: number;
+            /** Format: date-time */
+            expires_at: string;
+            filename: string;
+            files?: components["schemas"]["ShareFile"][] | null;
+            id: string;
+            label: string;
+            /** Format: date-time */
+            last_download_at?: string;
+            /** Format: int64 */
+            max_downloads: number;
+            notify_on_first_download: boolean;
+            protected: boolean;
+            /** Format: date-time */
+            revoked_at?: string;
+            /** Format: int64 */
+            size: number;
         };
         StartResult: {
             /**
@@ -3316,7 +3459,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ShareInputBody"];
+                "application/json": components["schemas"]["SharePolicy"];
             };
         };
         responses: {
@@ -4106,6 +4249,150 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Oidc-providers-deleteResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "get-api-v1-shares": {
+        parameters: {
+            query?: {
+                status?: "active" | "expired" | "exhausted" | "revoked";
+                delivery_id?: string;
+                q?: string;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListedBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "shares-issue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IssueRequest"];
+                "multipart/form-data": {
+                    file: string[];
+                    /** @description Optional JSON policy; send first. Defaults to preview. */
+                    policy?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareOutputBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "shares-extend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShareChangeBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeResultBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "shares-revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShareChangeBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeResultBody"];
                 };
             };
             /** @description Error */

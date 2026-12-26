@@ -3,6 +3,9 @@ Description=Watchpost artifact delivery gateway
 After=network.target
 
 [Service]
+Type=notify
+NotifyAccess=main
+WatchdogSec=60s
 DynamicUser=yes
 StateDirectory=watchpost
 WorkingDirectory=/var/lib/watchpost

@@ -374,7 +374,22 @@ type DeliveryBlob struct {
 }
 
 // SignedDownload represents a time- and count-bounded public download token for a CAS blob.
+type ShareFile struct {
+	Name        string `json:"name"`
+	SHA256      string `json:"sha256"`
+	Size        int64  `json:"size"`
+	ContentType string `json:"content_type"`
+}
+
 type SignedDownload struct {
+	Label        string      `json:"label"`
+	PasswordHash string      `json:"-"`
+	Protected    bool        `json:"protected"`
+	CreatedBy    string      `json:"created_by,omitempty"`
+	RevokedAt    *time.Time  `json:"revoked_at,omitempty"`
+	NotifyFirst  bool        `json:"notify_on_first_download"`
+	Files        []ShareFile `json:"files,omitempty"`
+
 	ID             string     `json:"id"`
 	TokenHash      string     `json:"-"`
 	DeliveryID     *string    `json:"delivery_id,omitempty"`

@@ -265,6 +265,10 @@ type jsonResp struct {
 
 func doJSON(t *testing.T, targetURL, method, token string, payload any) jsonResp {
 	t.Helper()
+	return doJSONContext(t, t.Context(), targetURL, method, token, payload)
+}
+func doJSONContext(t *testing.T, ctx context.Context, targetURL, method, token string, payload any) jsonResp {
+	t.Helper()
 	var bodyReader io.Reader
 	if payload != nil {
 		b, err := json.Marshal(payload)
@@ -273,7 +277,7 @@ func doJSON(t *testing.T, targetURL, method, token string, payload any) jsonResp
 		}
 		bodyReader = bytes.NewReader(b)
 	}
-	req, err := http.NewRequestWithContext(context.Background(), method, targetURL, bodyReader)
+	req, err := http.NewRequestWithContext(ctx, method, targetURL, bodyReader)
 	if err != nil {
 		t.Fatal(err)
 	}

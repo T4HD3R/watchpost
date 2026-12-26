@@ -15,6 +15,7 @@ import {
   PanelLeftOpen,
   Search,
   Send,
+  Link2,
   Settings,
   Sun,
   UserRound,
@@ -86,6 +87,7 @@ const NAV_GROUPS: NavGroup[] = [
     labelKey: "nav.operations",
     items: [
       { to: "/deliveries", labelKey: "nav.deliveries", icon: Send },
+      { to: "/shares", labelKey: "shares.title", icon: Link2 },
       { to: "/queue", labelKey: "nav.queue", icon: Activity },
       { to: "/events", labelKey: "nav.events", icon: FileSearch },
     ],
@@ -119,7 +121,7 @@ export function BrandMark({ className }: { className?: string }) {
 
 export function AppShell() {
   const { t, i18n } = useTranslation();
-  const { principal, meta, isAdmin, authRequired, logout } = useAuth();
+  const { principal, meta, isAdmin, canOperate, authRequired, logout } = useAuth();
   const { preference, resolved, setPreference } = useTheme();
   const { pushToast } = useToast();
   const navigate = useNavigate();
@@ -437,6 +439,16 @@ export function AppShell() {
             >
               <MenuIcon className="size-4" aria-hidden="true" />
             </Button>
+            {canOperate && (
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => navigate("/shares?new=1")}
+                aria-label={t("shares.quick")}
+              >
+                <Link2 className="size-4" />
+              </Button>
+            )}
             <Button
               variant="ghost"
               size="icon-sm"

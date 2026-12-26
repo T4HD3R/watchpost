@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
@@ -102,7 +103,7 @@ func (s *Store) GetStorageStats(ctx context.Context, maxBlobDiskBytes int64) (do
 	nowStr := formatTime(s.clock.Now())
 	_ = s.readDB.QueryRowContext(ctx, `
 		SELECT COUNT(*) FROM signed_downloads
-		WHERE expires_at >= ? AND (max_downloads = 0 OR download_count < max_downloads)
+		WHERE revoked_at IS NULL AND expires_at > ? AND (max_downloads = 0 OR download_count < max_downloads)
 	`, nowStr).Scan(&st.SignedDownloadCount)
 	return st, nil
 }
@@ -125,7 +126,7 @@ func (s *Store) ListEvictableExpiredBlobs(ctx context.Context, cutoff time.Time)
 		  AND NOT EXISTS (
 			SELECT 1
 			FROM signed_downloads sd
-			WHERE sd.blob_sha256 = cb.sha256
+			WHERE (sd.blob_sha256 = cb.sha256 OR EXISTS (SELECT 1 FROM json_each(sd.bundle_manifest_json) j WHERE json_extract(j.value,'$.sha256') = cb.sha256)) AND sd.revoked_at IS NULL
 			  AND sd.expires_at >= ?
 		  )
 		ORDER BY cb.last_accessed ASC
@@ -157,7 +158,7 @@ func (s *Store) ListEvictableBlobsForQuota(ctx context.Context) ([]domain.CASBlo
 		ORDER BY
 			CASE WHEN EXISTS (
 				SELECT 1 FROM signed_downloads sd
-				WHERE sd.blob_sha256 = cb.sha256 AND sd.expires_at >= ?
+				WHERE (sd.blob_sha256 = cb.sha256 OR EXISTS (SELECT 1 FROM json_each(sd.bundle_manifest_json) j WHERE json_extract(j.value,'$.sha256') = cb.sha256)) AND sd.revoked_at IS NULL AND sd.expires_at >= ?
 			) THEN 1 ELSE 0 END ASC,
 			cb.last_accessed ASC
 	`, graceCutoff, nowStr)
@@ -248,14 +249,18 @@ func (s *Store) CreateSignedDownload(ctx context.Context, sd domain.SignedDownlo
 		sd.ContentType = "application/octet-stream"
 	}
 	sd.CreatedAt = now
+	manifest, e := json.Marshal(sd.Files)
+	if e != nil {
+		return sd, e
+	}
 	_, err := s.writeDB.ExecContext(ctx, `
 		INSERT INTO signed_downloads (
 			id, token_hash, delivery_id, blob_sha256, filename, content_type,
-			size, max_downloads, download_count, expires_at, created_at, last_download_at
-		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, NULL)
+			size, max_downloads, download_count, expires_at, created_at, last_download_at,label,password_hash,created_by,notify_on_first_download,bundle_manifest_json
+		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, NULL,?,?,?,?,?)
 	`,
 		sd.ID, sd.TokenHash, sd.DeliveryID, sd.BlobSHA256, sd.Filename, sd.ContentType,
-		sd.Size, sd.MaxDownloads, formatTime(sd.ExpiresAt), formatTime(sd.CreatedAt),
+		sd.Size, sd.MaxDownloads, formatTime(sd.ExpiresAt), formatTime(sd.CreatedAt), sd.Label, sd.PasswordHash, sd.CreatedBy, sd.NotifyFirst, string(manifest),
 	)
 	if err != nil {
 		return sd, fmt.Errorf("create signed download: %w", err)
@@ -264,17 +269,16 @@ func (s *Store) CreateSignedDownload(ctx context.Context, sd domain.SignedDownlo
 }
 
 func (s *Store) GetSignedDownloadByTokenHash(ctx context.Context, tokenHash string) (domain.SignedDownload, error) {
+	return scanShare(s.readDB.QueryRowContext(ctx, "SELECT "+shareColumns+" FROM signed_downloads WHERE token_hash=?", tokenHash))
+}
+
+const shareColumns = "id,token_hash,delivery_id,blob_sha256,filename,content_type,size,max_downloads,download_count,expires_at,created_at,last_download_at,label,password_hash,created_by,revoked_at,notify_on_first_download,bundle_manifest_json"
+
+func scanShare(row interface{ Scan(...any) error }) (domain.SignedDownload, error) {
 	var sd domain.SignedDownload
-	var deliveryID, lastDownload sql.NullString
-	var expires, created string
-	err := s.readDB.QueryRowContext(ctx, `
-		SELECT id, token_hash, delivery_id, blob_sha256, filename, content_type,
-		       size, max_downloads, download_count, expires_at, created_at, last_download_at
-		FROM signed_downloads WHERE token_hash = ?
-	`, tokenHash).Scan(
-		&sd.ID, &sd.TokenHash, &deliveryID, &sd.BlobSHA256, &sd.Filename, &sd.ContentType,
-		&sd.Size, &sd.MaxDownloads, &sd.DownloadCount, &expires, &created, &lastDownload,
-	)
+	var deliveryID, lastDownload, revoked sql.NullString
+	var expires, created, manifest string
+	err := row.Scan(&sd.ID, &sd.TokenHash, &deliveryID, &sd.BlobSHA256, &sd.Filename, &sd.ContentType, &sd.Size, &sd.MaxDownloads, &sd.DownloadCount, &expires, &created, &lastDownload, &sd.Label, &sd.PasswordHash, &sd.CreatedBy, &revoked, &sd.NotifyFirst, &manifest)
 	if errors.Is(err, sql.ErrNoRows) {
 		return sd, domain.NotFoundError("signed_download", "")
 	}
@@ -287,6 +291,11 @@ func (s *Store) GetSignedDownloadByTokenHash(ctx context.Context, tokenHash stri
 	sd.ExpiresAt = parseTime(expires)
 	sd.CreatedAt = parseTime(created)
 	sd.LastDownloadAt = parseTimePtr(lastDownload)
+	sd.RevokedAt = parseTimePtr(revoked)
+	sd.Protected = sd.PasswordHash != ""
+	if err := json.Unmarshal([]byte(manifest), &sd.Files); err != nil {
+		return sd, err
+	}
 	return sd, nil
 }
 
@@ -303,7 +312,7 @@ func (s *Store) RecordSignedDownloadHit(ctx context.Context, id, blobSHA256 stri
 	res, err := tx.ExecContext(ctx, `
 		UPDATE signed_downloads
 		SET download_count = download_count + 1, last_download_at = ?
-		WHERE id = ? AND expires_at >= ? AND (max_downloads = 0 OR download_count < max_downloads)
+		WHERE id = ? AND revoked_at IS NULL AND expires_at > ? AND (max_downloads = 0 OR download_count < max_downloads)
 	`, nowStr, id, nowStr)
 	if err != nil {
 		return false, err
@@ -311,6 +320,11 @@ func (s *Store) RecordSignedDownloadHit(ctx context.Context, id, blobSHA256 stri
 	n, _ := res.RowsAffected()
 	if n == 0 {
 		return false, nil
+	}
+	_, err = tx.ExecContext(ctx, `INSERT INTO audit_logs(id,actor,action,entity_type,entity_id,detail_json,created_at)
+ SELECT ?, 'recipient','share.first_download','signed_download',id,'{}',? FROM signed_downloads WHERE id=? AND notify_on_first_download=1 AND download_count=1`, domain.NewID("aud"), nowStr, id)
+	if err != nil {
+		return false, err
 	}
 	if blobSHA256 != "" {
 		_, _ = tx.ExecContext(ctx, `UPDATE cas_blobs SET last_accessed = ? WHERE sha256 = ?`, nowStr, blobSHA256)

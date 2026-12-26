@@ -41,6 +41,9 @@ const TemplateComposerPage = lazy(() =>
     default: m.TemplateComposerPage,
   })),
 );
+const SharesPage = lazy(() =>
+  import("@/features/shares/SharesPage").then((m) => ({ default: m.SharesPage })),
+);
 const DeliveriesPage = lazy(() =>
   import("@/features/deliveries/DeliveriesPage").then((m) => ({ default: m.DeliveriesPage })),
 );
@@ -134,6 +137,7 @@ function AppRoutes() {
             <Route path="/templates/new" element={<TemplateComposerPage />} />
             <Route path="/templates/:id" element={<TemplateComposerPage />} />
             <Route path="/studio" element={<Navigate to="/templates" replace />} />
+            <Route path="/shares" element={<SharesPage />} />
             <Route path="/deliveries" element={<DeliveriesPage />} />
             <Route path="/deliveries/:id" element={<DeliveryDetailPage />} />
             <Route path="/queue" element={<QueuePage />} />

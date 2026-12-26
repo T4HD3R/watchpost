@@ -250,6 +250,20 @@ func (s *Store) RunGC(ctx context.Context, retentionDays int, maxDiskBytes int64
 			return rep, fmt.Errorf("gc prune db records: %w", err)
 		}
 		rep.PrunedDBRows = pruned
+		ids, e := s.db.PruneUploadSessions(ctx)
+		if e != nil {
+			return rep, e
+		}
+		for _, id := range ids {
+			if filepath.Base(id) != id || !strings.HasPrefix(id, "upl_") {
+				continue
+			}
+			if e = os.Remove(filepath.Join(s.blobsDir, "tmp", "uploads", id)); e == nil {
+				rep.SweptTempFiles++
+			} else if !errors.Is(e, os.ErrNotExist) {
+				return rep, e
+			}
+		}
 
 		// Step 2: Evict unpinned expired blobs older than retentionDays without active signed_downloads.
 		if retentionDays > 0 {
@@ -293,7 +307,7 @@ func (s *Store) RunGC(ctx context.Context, retentionDays int, maxDiskBytes int64
 	}
 
 	// Step 4a: Sweep orphan files in blobs/tmp/ older than 15 minutes.
-	rep.SweptTempFiles = s.sweepTmpDir()
+	rep.SweptTempFiles += s.sweepTmpDir()
 
 	// Step 4b: Sweep unindexed physical files under blobs/<shard>/.
 	if s.db != nil {

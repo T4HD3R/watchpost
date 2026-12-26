@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net/http"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/danielgtaylor/huma/v2"
@@ -80,9 +81,12 @@ type Dependencies struct {
 
 // Server wraps the chi router and Huma v2 OpenAPI 3.1 API instance.
 type Server struct {
-	deps   Dependencies
-	router chi.Router
-	huma   huma.API
+	uploadLocks [64]sync.Mutex
+	admit       func(http.HandlerFunc) http.HandlerFunc
+	unlock      *unlockGate
+	deps        Dependencies
+	router      chi.Router
+	huma        huma.API
 }
 
 func NewServer(deps Dependencies) *Server {
@@ -141,6 +145,7 @@ func NewServer(deps Dependencies) *Server {
 	humaAPI := humachi.New(r, humaCfg)
 
 	s := &Server{
+		unlock: newUnlockGate(),
 		deps:   deps,
 		router: r,
 		huma:   humaAPI,
@@ -235,6 +240,9 @@ func (s *Server) enforceAPIKeyScope(ctx context.Context, p auth.Principal, metho
 	}
 
 	// Strictly allow POST /api/v1/rules/{id}/ingest, POST /api/v1/rules/{id}/run, and GET /api/v1/deliveries/{id}.
+	if method == http.MethodPut && len(parts) == 4 && parts[0] == "rules" && parts[2] == "upload" && allowedRule(parts[1]) {
+		return nil
+	}
 	if method == http.MethodPost && len(parts) == 3 && parts[0] == "rules" && (parts[2] == "ingest" || parts[2] == "run") {
 		if allowedRule(parts[1]) {
 			return nil
